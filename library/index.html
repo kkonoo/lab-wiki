@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HaLab Library — 연구실이 모은 논문을 제목·저널·DOI로 찾습니다. PDF는 연구실 코드가 필요합니다.">
+<meta name="robots" content="noindex">
+<title>HaLab Library · HaLab Wiki</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/hub.css">
+<link rel="stylesheet" href="../assets/css/lab-tools.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand brand-home" href="../index.html"><img class="mark" src="../assets/img/symbol.png" alt=""><span class="name">HaLab Wiki<small>Genomic Medicine Lab · KNU</small></span></a>
+    <nav class="domain-nav" aria-label="도메인">
+      <a href="../gwas/index.html">GWAS</a>
+      <a href="../omics/index.html">Omics</a>
+      <a href="../single-cell/index.html">Single-cell</a>
+      <a href="../multi-omics/index.html">Multi-omics</a>
+      <a href="../disease/index.html">Diseases</a>
+    </nav>
+    <a class="lab-link" href="https://halab.knu.ac.kr" target="_blank" rel="noopener">HaLab ↗</a>
+  </div>
+</header>
+
+<section class="hub-hero">
+  <div class="container">
+    <a class="back" href="../index.html">← HaLab Wiki</a>
+    <p class="eyebrow">Paper library</p>
+    <h1>HaLab Library</h1>
+    <p class="lead">연구실이 모은 논문을 제목 · 저자 약칭 · 저널 · DOI로 찾습니다.</p>
+    <div class="search-wrap">
+      <form class="search-box" id="libForm" role="search" autocomplete="off">
+        <input id="libQ" type="search" aria-label="논문 검색" placeholder="논문 검색(예: fine-mapping, Tam 2019, Nat Rev Genet, 10.1038/nrg3706)">
+        <button class="clear-btn" id="libClear" type="button" aria-label="검색어 지우기">✕</button>
+        <span class="keycap">/</span>
+      </form>
+      <p class="search-hint" id="libUpdated">목록을 불러오는 중…</p>
+    </div>
+  </div>
+</section>
+
+<main class="container tools-main">
+  <div class="lib-bar">
+    <div class="code-row" id="codeRow">
+      <label for="labCode">연구실 코드</label>
+      <input class="lab-input" id="labCode" type="password" autocomplete="off" spellcheck="false">
+      <span class="code-state" id="codeState" role="status"></span>
+    </div>
+    <span class="lib-count" id="libCount"></span>
+  </div>
+  <p class="ai-lab-status lib-msg" id="libMsg" role="status" hidden></p>
+  <div class="chips" id="libChips" hidden></div>
+  <section class="lib-list" id="libList" aria-live="polite"></section>
+  <button class="btn lib-more" id="libMore" type="button" hidden>더 보기</button>
+
+  <ul class="tools-notes" style="margin-top:32px">
+    <li id="pdfNote">PDF 버튼은 연구실 코드를 넣어야 열립니다. 열린 링크는 10분 동안만 유효하니, 다시 볼 때는 여기서 다시 눌러 주세요.</li>
+    <li>PDF는 연구실 구성원의 공부용입니다. 밖으로 옮기거나 다시 공유하지 말아 주세요. 오픈 액세스 논문은 DOI 링크로 출판사 페이지에서도 받을 수 있습니다.</li>
+    <li>목록에는 GWAS · Omics methods · Integration · Diseases 폴더의 논문만 있습니다.</li>
+  </ul>
+</main>
+
+<footer><div class="container"><span>HaLab · Genomic Medicine Lab, Kyungpook National University</span><span>Updated 2026-11-30</span></div></footer>
+<script src="../assets/js/lab-access.js"></script>
+<script src="../assets/js/library.js"></script>
+</body>
+</html>

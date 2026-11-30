@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HaLab Wiki에 있는 글만 찾아서 답하는 AI 질문창. 연구실 코드가 필요합니다.">
+<meta name="robots" content="noindex">
+<title>AI 질문 · HaLab Wiki</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/hub.css">
+<link rel="stylesheet" href="../assets/css/lab-tools.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand brand-home" href="../index.html"><img class="mark" src="../assets/img/symbol.png" alt=""><span class="name">HaLab Wiki<small>Genomic Medicine Lab · KNU</small></span></a>
+    <nav class="domain-nav" aria-label="도메인">
+      <a href="../gwas/index.html">GWAS</a>
+      <a href="../omics/index.html">Omics</a>
+      <a href="../single-cell/index.html">Single-cell</a>
+      <a href="../multi-omics/index.html">Multi-omics</a>
+      <a href="../disease/index.html">Diseases</a>
+    </nav>
+    <a class="lab-link" href="https://halab.knu.ac.kr" target="_blank" rel="noopener">HaLab ↗</a>
+  </div>
+</header>
+
+<section class="hub-hero">
+  <div class="container tools-narrow">
+    <a class="back" href="../index.html">← HaLab Wiki</a>
+    <p class="eyebrow">Ask the wiki</p>
+    <h1>AI 질문</h1>
+    <p class="lead">위키에 있는 글만 찾아서 답합니다. 답의 문장마다 근거 문서 번호가 붙습니다.</p>
+  </div>
+</section>
+
+<main class="container tools-narrow tools-main">
+  <div class="not-ready" id="notReady" hidden>AI 질문창은 준비 중입니다. 서버 연결이 끝나면 열립니다.</div>
+
+  <div class="ai-lab" id="ai-lab">
+    <div class="code-row">
+      <label for="labCode">연구실 코드</label>
+      <input class="lab-input" id="labCode" type="password" autocomplete="off" spellcheck="false">
+      <span class="code-state" id="codeState" role="status"></span>
+    </div>
+
+    <div class="ai-lab-log" aria-live="polite"></div>
+
+    <label class="ai-lab-field" for="askInput">질문 (Ctrl+Enter로 보내기)</label>
+    <textarea class="lab-input" id="askInput" spellcheck="false" maxlength="2000" placeholder="예: coloc에서 PP4는 어떻게 해석하나요?"></textarea>
+    <div class="ai-lab-actions">
+      <button class="btn btn-primary" id="askSend" type="button">보내기</button>
+      <button class="btn" id="askReset" type="button">새 대화</button>
+      <span class="ai-lab-status" id="askStatus" role="status"></span>
+    </div>
+    <div class="ai-lab-actions" aria-label="질문 예시">
+      <button class="btn btn-sm" type="button" data-example>LD에서 r²와 D′는 무엇이 다른가요?</button>
+      <button class="btn btn-sm" type="button" data-example>PRS가 다른 ancestry에서 잘 맞지 않는 이유는?</button>
+      <button class="btn btn-sm" type="button" data-example>침투도와 발현도는 어떻게 다른가요?</button>
+    </div>
+  </div>
+
+  <ul class="tools-notes">
+    <li>공개 위키(GWAS · Omics · Single-cell · Multi-omics · Diseases)의 글에서 질문과 맞는 부분을 찾아, 그 글만 근거로 답합니다. 번호를 누르면 근거 문서가 열립니다.</li>
+    <li>위키에 없는 내용은 "찾지 못했다"고 답합니다. 위키 밖 일반 지식, 코드 작성, 글 대신 쓰기는 하지 않습니다.</li>
+    <li>AI는 근거를 잘못 옮길 수 있습니다. 중요한 내용은 번호를 눌러 원문과 대조해 주세요.</li>
+    <li>하루 100회는 연구실 전체 합계이고, 한국 시간 자정에 새로 셉니다. 한 대화에서는 5번까지 이어 물을 수 있습니다.</li>
+    <li>이 사이트는 질문을 저장하지 않습니다.</li>
+  </ul>
+</main>
+
+<footer><div class="container"><span>HaLab · Genomic Medicine Lab, Kyungpook National University</span><span>Updated 2026-11-30</span></div></footer>
+<script src="../assets/js/lab-access.js"></script>
+<script src="../assets/js/ask-search.js"></script>
+<script src="../assets/js/ask.js"></script>
+</body>
+</html>

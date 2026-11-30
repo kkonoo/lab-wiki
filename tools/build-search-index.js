@@ -246,3 +246,6 @@ const byD = {}; items.forEach((i) => (byD[i.d] = (byD[i.d] || 0) + 1));
 console.log(`✓ ${rel(OUT)} · items ${items.length} · pages ${pages.length} · ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB · ` + Object.entries(byD).map(([k, v]) => k + " " + v).join(" · "));
 console.log(`✓ ${G.out} · 용어 ${G.entries} (카드 ${G.stats.cards} · 점선 정의 ${G.stats.defs} · 약어 ${G.stats.abbr}) · ${G.kb} KB`);
 if (G.warnings.length) console.log(`⚠ 용어집: 영어 이름이 없어 ABC순에 못 넣은 한글 용어 ${G.warnings.length}개 → tools/glossary.js 의 EN 대응표에 추가: ${G.warnings.join(", ")}`);
+
+/* ── 7) AI 질문창의 발췌 색인(assets/ai/)도 같은 페이지에서 만든다 — 검색 색인과 따로 낡지 않게 ── */
+require("./build-ai-index.js");
