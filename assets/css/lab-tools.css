@@ -143,6 +143,14 @@ body.ask-mode .results, body.ask-mode .chips { display: none !important; }
 .ask-panel-hd b { color: var(--text); font-size: 15px; }
 .ask-panel .ai-lab-log { margin: 12px 0 10px; }
 .ask-panel-note { margin: 0; color: var(--faint); font-size: 12.5px; }
+/* 답 바로 아래의 이어서 묻기 칸 — 위로 올라가지 않고 같은 대화를 잇는다 */
+.ask-more { display: flex; gap: 8px; margin: 0 0 6px; }
+.ask-more[hidden] { display: none; }
+.ask-more .lab-input { flex: 1; min-width: 0; }
+.ask-more .btn { height: auto; }
+.ask-more-status { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.ask-more-status:empty { display: none; }
+.ask-more-status.warn { color: #C2531F; font-weight: 600; }
 
 /* 답 아래 관련 논문 */
 .ai-lab-papers ul { list-style: none; margin: 0; padding: 0; }

@@ -60,7 +60,12 @@
   <section class="ask-panel" id="askPanel" hidden>
     <div class="ask-panel-hd"><b>AI 질문</b><button class="btn btn-sm" id="askReset" type="button">새 대화</button></div>
     <div class="ai-lab-log" aria-live="polite"></div>
-    <p class="ask-panel-note">AI는 근거를 잘못 옮길 수 있습니다. 중요한 내용은 번호를 눌러 원문과 대조해 주세요. 한 대화에서 5번까지 이어 물을 수 있습니다.</p>
+    <form class="ask-more" id="askMore" autocomplete="off">
+      <input class="lab-input" id="askMoreQ" type="text" maxlength="2000" aria-label="이어서 묻기" placeholder="이어서 묻기">
+      <button class="btn btn-primary" id="askMoreSend" type="submit">보내기</button>
+    </form>
+    <p class="ask-more-status" id="askMoreStatus" role="status"></p>
+    <p class="ask-panel-note">AI는 근거를 잘못 옮길 수 있습니다. 중요한 내용은 번호를 눌러 원문과 대조해 주세요.</p>
   </section>
   <div class="chips" id="chips" hidden></div>
   <section class="results" id="results" aria-live="polite"></section>

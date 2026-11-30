@@ -13,9 +13,12 @@
   var searchForm = $("searchForm"), hint = $("hint"), askForm = $("askForm"), askHint = $("askHint");
   var input = $("askQ"), sendBtn = $("askSend"), codeInput = $("labCode"), codeState = $("codeState"), status = $("askStatus");
   var panel = $("askPanel"), log = panel.querySelector(".ai-lab-log"), resetBtn = $("askReset"), grid = $("grid");
+  var moreForm = $("askMore"), moreInput = $("askMoreQ"), moreBtn = $("askMoreSend"), moreStatus = $("askMoreStatus");   // 답 아래 이어서 묻기
   if (!tabAsk || !input) return;
 
-  function setStatus(msg, warn) { status.textContent = msg || ""; status.classList.toggle("warn", !!warn); }
+  function setStatus(msg, warn) {
+    [status, moreStatus].forEach(function (n) { n.textContent = msg || ""; n.classList.toggle("warn", !!warn); });
+  }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -195,15 +198,21 @@
   var convo = [], lastQ = "", asked = 0, busy = false;   // 이름을 history로 두면 window.history를 가린다
   function setBusy(on) {
     busy = on;
-    sendBtn.disabled = on || asked >= MAX_Q;
+    sendBtn.disabled = moreBtn.disabled = on || asked >= MAX_Q;
     resetBtn.disabled = on;
-    input.readOnly = on;
+    input.readOnly = moreInput.readOnly = on;
     if (on) setStatus("위키에서 찾아 답을 쓰는 중… (10초 안팎)");
   }
   function showPanel() { panel.hidden = false; }
+  /* 이어서 묻기 칸: 남은 횟수를 칸 안에 보이고, 다 쓰면 칸을 감춘다(상태 줄이 새 대화를 안내) */
+  function updateMore() {
+    var left = MAX_Q - asked;
+    moreForm.hidden = left <= 0;
+    moreInput.placeholder = "이어서 묻기 · 이 대화에서 " + left + "번 더";
+  }
 
-  function send() {
-    var q = input.value.trim(), code = codeInput.value.trim();
+  function send(src) {
+    var q = src.value.trim(), code = codeInput.value.trim();
     if (!q || busy) return;
     if (!code) { setStatus("연구실 코드를 넣어 주세요.", true); codeInput.focus(); return; }
     if (!idx) { setStatus("위키 색인을 아직 불러오는 중입니다. 잠시 뒤에 보내 주세요."); return; }
@@ -214,7 +223,7 @@
       showPanel();
       addTurn(true, q);
       addTurn(false, { html: "<p>위키에서 이 질문과 맞는 낱말을 찾지 못했습니다. 영어 용어나 약어(예: PRS, coloc, LD)로 바꿔 물어 보세요.</p>", meta: "AI를 부르지 않았습니다 · 횟수에 세지 않음" });
-      input.value = "";
+      src.value = "";
       return;
     }
     var messages = convo.concat([{ role: "user", content: q, refs: picked.map(function (c) { return c.i; }) }]);
@@ -240,23 +249,28 @@
       addTurn(true, q);
       var turn = addTurn(false, ans);
       showRemaining(d.remaining);
-      input.value = "";
+      src.value = "";
+      updateMore();
       setStatus(asked >= MAX_Q ? "이 대화에서 물을 수 있는 " + MAX_Q + "번을 다 썼습니다. 이어서 물으려면 새 대화를 눌러 주세요." : "");
-      sendBtn.disabled = asked >= MAX_Q;
+      sendBtn.disabled = moreBtn.disabled = asked >= MAX_Q;
       if (turn.getBoundingClientRect().top > window.innerHeight * 0.6) turn.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
-  askForm.addEventListener("submit", function (e) { e.preventDefault(); send(); });
+  askForm.addEventListener("submit", function (e) { e.preventDefault(); send(input); });
+  moreForm.addEventListener("submit", function (e) { e.preventDefault(); send(moreInput); });
   resetBtn.addEventListener("click", function () {
     convo = []; lastQ = ""; asked = 0;
     log.replaceChildren();
     panel.hidden = true;
-    sendBtn.disabled = false;
+    sendBtn.disabled = moreBtn.disabled = false;
+    moreInput.value = "";
+    updateMore();
     setStatus("");
     input.focus();
   });
   codeInput.addEventListener("input", function () { codeState.textContent = ""; codeState.classList.remove("ok"); });
+  updateMore();
 
   if (location.hash === "#ask") setMode(true, false);
 })();
