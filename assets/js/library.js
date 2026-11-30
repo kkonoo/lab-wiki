@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var q = $("libQ"), clearBtn = $("libClear"), chips = $("libChips"), list = $("libList"), count = $("libCount"), msg = $("libMsg");
   var codeInput = $("labCode"), codeState = $("codeState");
-  var items = [], filter = "all", shown = PAGE, hits = [];
+  var items = [], filter = "all", page = 1, hits = [];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function say(text, warn) { msg.textContent = text || ""; msg.hidden = !text; msg.classList.toggle("warn", !!warn); }
@@ -75,32 +75,62 @@
     hits = search(text);
     renderChips();
     count.textContent = (text ? "“" + text + "” " : "") + hits.length + "편";
+    var pages = Math.max(1, Math.ceil(hits.length / PAGE));
+    if (page > pages) page = pages;
     if (!hits.length) {
       list.innerHTML = '<div class="lib-empty">맞는 논문이 없습니다. 저자 약칭(예: Tam 2019), 제목 낱말, 저널 이름, DOI로 찾아 보세요.</div>';
-      $("libMore").hidden = true;
+      pager.hidden = true;
       return;
     }
-    list.innerHTML = hits.slice(0, shown).map(row).join("");
-    $("libMore").hidden = hits.length <= shown;
+    var start = (page - 1) * PAGE;
+    list.innerHTML = hits.slice(start, start + PAGE).map(function (it, i) { return row(it, start + i); }).join("");
+    renderPager(pages);
+  }
+
+  /* 쪽 번호: 처음 · 끝 · 지금 쪽 앞뒤 2쪽만 숫자로, 나머지는 … */
+  var pager = $("libPager");
+  function renderPager(pages) {
+    pager.hidden = pages <= 1;
+    if (pages <= 1) { pager.innerHTML = ""; return; }
+    var nums = [];
+    for (var n = 1; n <= pages; n++) if (n === 1 || n === pages || Math.abs(n - page) <= 2) nums.push(n);
+    var html = '<button type="button" class="pg" data-page="' + (page - 1) + '"' + (page === 1 ? " disabled" : "") + ' aria-label="이전 쪽">‹ 이전</button>';
+    nums.forEach(function (n, i) {
+      if (i && n - nums[i - 1] > 1) html += '<span class="pg-gap">…</span>';
+      html += '<button type="button" class="pg' + (n === page ? " on" : "") + '" data-page="' + n + '"' + (n === page ? ' aria-current="page"' : "") + ">" + n + "</button>";
+    });
+    html += '<button type="button" class="pg" data-page="' + (page + 1) + '"' + (page === pages ? " disabled" : "") + ' aria-label="다음 쪽">다음 ›</button>';
+    pager.innerHTML = html;
+  }
+  /* 주소에 검색어와 쪽을 남긴다(뒤로 가기·링크 공유에서 같은 쪽이 열리게) */
+  function syncUrl() {
+    var ps = [], t = q.value.trim();
+    if (t) ps.push("q=" + encodeURIComponent(t));
+    if (page > 1) ps.push("page=" + page);
+    try { history.replaceState(null, "", ps.length ? "?" + ps.join("&") : location.pathname); } catch (e) {}
   }
 
   var timer = null;
   q.addEventListener("input", function () {
-    shown = PAGE;
+    page = 1;
     clearTimeout(timer);
-    timer = setTimeout(function () {
-      render();
-      try { history.replaceState(null, "", q.value.trim() ? "?q=" + encodeURIComponent(q.value.trim()) : location.pathname); } catch (e) {}
-    }, 120);
+    timer = setTimeout(function () { render(); syncUrl(); }, 120);
   });
   $("libForm").addEventListener("submit", function (e) { e.preventDefault(); });
-  clearBtn.addEventListener("click", function () { q.value = ""; shown = PAGE; render(); q.focus(); try { history.replaceState(null, "", location.pathname); } catch (e) {} });
+  clearBtn.addEventListener("click", function () { q.value = ""; page = 1; render(); syncUrl(); q.focus(); });
   chips.addEventListener("click", function (e) {
     var b = e.target.closest(".chip");
     if (!b) return;
-    filter = b.getAttribute("data-f"); shown = PAGE; render();
+    filter = b.getAttribute("data-f"); page = 1; render(); syncUrl();
   });
-  $("libMore").addEventListener("click", function () { shown += PAGE; render(); });
+  pager.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-page]");
+    if (!b || b.disabled) return;
+    page = +b.getAttribute("data-page");
+    render(); syncUrl();
+    var top = chips.getBoundingClientRect().top + window.scrollY - 92;   /* 고정 머리(72px) 아래로 */
+    window.scrollTo({ top: top, behavior: "smooth" });
+  });
 
   /* PDF: 새 창을 클릭 순간에 먼저 열어 둔다(응답을 기다린 뒤 열면 팝업 차단에 걸린다) */
   list.addEventListener("click", function (e) {
@@ -109,21 +139,16 @@
     var it = hits[+b.getAttribute("data-pdf")], code = codeInput.value.trim();
     if (!it) return;
     if (!code) { say("PDF를 받으려면 위에 연구실 코드를 넣어 주세요.", true); codeInput.focus(); return; }
-    var w = window.open("", "_blank");
-    if (w) w.document.write('<!doctype html><meta charset="utf-8"><title>HaLab Library</title><p style="font-family:system-ui,sans-serif;margin:2rem">PDF를 여는 중…</p>');
     b.disabled = true;
     say("");
-    A.call("/pdf-link", { code: code, body: { path: it.p }, timeout: 20000 }).then(function (r) {
+    A.openPdf(it.p, code, function (err, r) {
       b.disabled = false;
-      if (!r.ok || !r.data.url) {
-        if (w) w.close();
-        say(A.errorText(r, "pdf"), true);
-        if (r.status === 401) { codeState.textContent = ""; codeInput.focus(); }
+      if (err) {
+        say(err, true);
+        if (r && r.status === 401) { codeState.textContent = ""; codeInput.focus(); }
         return;
       }
-      A.setCode(code);
       codeState.textContent = "코드 확인됨"; codeState.classList.add("ok");
-      if (w) w.location.href = r.data.url; else location.href = r.data.url;
     });
   });
 
@@ -134,7 +159,8 @@
       it._d = norm(it.doi); it._f = norm(it.c + " " + it.f);
     });
     $("libUpdated").textContent = "목록 " + j.generated + " 기준 · " + items.length + "편";
-    var p = new URLSearchParams(location.search).get("q");
+    var sp = new URLSearchParams(location.search), p = sp.get("q");
+    page = Math.max(1, parseInt(sp.get("page"), 10) || 1);
     if (p) q.value = p;
     render();
   }).catch(function () {

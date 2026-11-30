@@ -38,5 +38,20 @@
     return "서버에서 오류가 났습니다" + (r.data && r.data.detail ? " (" + r.data.detail + ")" : "") + ".";
   }
 
-  window.LabAccess = { ready: !!WORKER_URL, getCode: getCode, setCode: setCode, call: call, errorText: errorText };
+  /* PDF 열기 — Library 목록과 AI 답의 "관련 논문"이 같이 쓴다. path는 catalog.json의 p.
+     새 탭은 클릭 순간에 먼저 연다(응답을 기다린 뒤 열면 팝업 차단에 걸린다). done(오류 문구 또는 "") */
+  function openPdf(path, code, done) {
+    done = done || function () {};
+    if (!code) { done("PDF를 받으려면 연구실 코드를 넣어 주세요."); return; }
+    var w = window.open("", "_blank");
+    if (w) w.document.write('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>HaLab Library</title><p style="font-family:system-ui,sans-serif;margin:2rem">PDF를 여는 중…</p>');
+    call("/pdf-link", { code: code, body: { path: path }, timeout: 20000 }).then(function (r) {
+      if (!r.ok || !r.data.url) { if (w) w.close(); done(errorText(r, "pdf"), r); return; }
+      setCode(code);
+      if (w) w.location.href = r.data.url; else location.href = r.data.url;
+      done("", r);
+    });
+  }
+
+  window.LabAccess = { ready: !!WORKER_URL, getCode: getCode, setCode: setCode, call: call, errorText: errorText, openPdf: openPdf };
 })();

@@ -43,19 +43,20 @@ gwas/gwas.css            GWAS 시각 페이지 공용 — 옛 색 이름 별칭(
 assets/css/article.css   시각 페이지(body.vpage) 공용 — visual-page.md
 assets/css/feedback.css  "여기 헷갈려요" 버튼 — --theme을 따른다
 glossary/glossary.css    용어집(glossary/index.html) 전용 — 글자 바로가기 · 용어 항목
-assets/css/lab-tools.css 연구실 코드 페이지(ask/ · library/) — 실습 창 · 버튼 · 논문 목록. 구조는 tools/worker/README.md
+assets/css/lab-tools.css 연구실 코드 기능 — 대문 AI 질문 탭 · 답 · 관련 논문 · Library 목록 · 쪽 번호. 구조는 tools/worker/README.md
 ```
 
 | 페이지 | 순서 |
 |---|---|
-| 허브 · 도메인 목록 | `base` → `hub` |
+| 허브(대문 `index.html`) | `base` → `hub` → `lab-tools`(검색창의 AI 질문 탭) |
+| 도메인 목록 | `base` → `hub` |
 | 용어 카드 SPA | `base` → `spa` |
 | 질환 8곳 | `base` → `spa` → `disease` |
 | 면역학 SPA | `base` → `spa` → `immunology` |
 | 면역학 시각 페이지 | `base` → `spa` → `immunology` → `article` → 섹션 css |
 | GWAS 시각 페이지 | `base` → `spa` → `gwas` → `article` → 섹션 css |
 | 용어집 | `base` → `hub` → `glossary` |
-| AI 질문 · Library | `base` → `hub` → `lab-tools` |
+| Library | `base` → `hub` → `lab-tools` |
 
 `assets/css/styles.css`는 어느 페이지도 링크하지 않는 옛 사본이다.
 

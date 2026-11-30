@@ -1,10 +1,10 @@
 # AI 질문 · HaLab Library Worker
 
-공개 위키의 두 페이지는 이 Worker를 거친다. API 키·연구실 코드·드라이브 권한은 Worker에만 있고, 공개 저장소와 페이지에는 없다.
+공개 위키의 두 기능은 이 Worker를 거친다. API 키·연구실 코드·드라이브 권한은 Worker에만 있고, 공개 저장소와 페이지에는 없다.
 
 | 페이지 | 하는 일 | 연구실 코드 |
 |---|---|---|
-| `ask/` AI 질문 | 위키 글에서 질문과 맞는 발췌를 골라 Claude가 그 글만 근거로 답한다. 문장마다 근거 문서 번호가 붙는다 | 필요 |
+| 대문 검색창의 "AI 질문" 탭 (`index.html#ask`) | 위키 글에서 질문과 맞는 발췌를 골라 Claude가 그 글만 근거로 답한다. 문장마다 근거 문서 번호, 답 아래 관련 논문(Library PDF·DOI). 옛 `ask/` 주소는 대문으로 넘긴다 | 필요 |
 | `library/` HaLab Library | `sources/`의 논문을 제목·약칭·저널·DOI로 찾는다. DOI 링크는 누구나, PDF는 코드가 있어야 | PDF만 |
 
 ## 파일
@@ -23,6 +23,7 @@
 3. Worker는 번호로 사이트의 `assets/ai/c/<문서>.json`을 읽어 글을 가져온다. 그래서 모델이 받는 글은 언제나 사이트에 배포된 글이고, 브라우저가 글을 바꿔 끼울 수 없다.
 4. 발췌를 `search_result` 블록(인용 켬)으로 Claude API에 넣는다. 답의 문장마다 어느 발췌에서 왔는지 인용이 붙고, 페이지가 그것을 번호와 근거 문서 링크로 그린다.
 5. 시스템 프롬프트: 발췌만 근거로, 없으면 "찾지 못했다", 수치는 그대로, 위키와 관계없는 요청(코드·글 대신 쓰기·잡담)은 거절.
+6. **관련 논문**: 색인을 만들 때 발췌마다 본문에 "저자 연도"로 나온 논문(`r`)과 문서에 DOI로 걸린 논문(`docs`)을 Library 목록과 맞춰 둔다. 답이 인용한 발췌의 `r` → 그 문서의 `docs` 순으로 Library에 있는 논문 5편까지 PDF·DOI 버튼을 단다. Worker는 관여하지 않는다(PDF는 Library와 같은 `/pdf-link`).
 
 **Library PDF**
 
@@ -52,7 +53,7 @@
    | `DRIVE_FOLDERS` | Text | `site-meta/lab-tools.md`의 JSON 한 줄 |
 
 7. Worker 주소(`https://halab-wiki.<계정>.workers.dev`)를 `assets/js/lab-access.js`의 `WORKER_URL`에 넣고 사이트를 배포한다. GitHub Pages가 스크립트를 10분까지 캐시하므로, 배포 직후 "준비 중"이 보이면 잠시 뒤 새로 고친다.
-8. 확인: `library/`에서 코드를 넣고 PDF 하나를 연다 → `ask/`에서 질문 하나를 보낸다 → 답 아래 "오늘 남은 질문 99회".
+8. 확인: `library/`에서 코드를 넣고 PDF 하나를 연다 → 대문 "AI 질문" 탭에서 질문 하나를 보낸다 → 답 아래 "오늘 남은 질문 99회"와 관련 논문.
 
 ## 정해 둔 값 (`halab-wiki.js` 맨 위)
 
@@ -67,7 +68,7 @@
 ## 해마다 할 일
 
 - **학기마다 `LAB_CODE`를 바꾼다.** 코드가 밖으로 퍼지면 그때 바로 바꾼다. 바꾸면 이미 발급된 PDF 링크도 무효가 된다.
-- 사이트 문서를 고치면 `node tools/build-search-index.js`(AI 발췌 색인도 같이 만든다). 논문을 `sources/`에 넣으면 `node tools/build-library.js`.
+- 다시 만들기와 배포 순서는 `wiki/CLAUDE.md` §11.4. Library 목록을 먼저, 그다음 검색·AI 색인.
 - 드라이브 사본은 서버 `sources/`와 폴더 구조가 같아야 한다. 경로로 못 찾으면 파일 이름으로 한 번 더 찾지만, 이름까지 다르면 "찾지 못했다"가 뜬다.
 
 ## 이 Worker가 막는 것과 막지 않는 것

@@ -10,6 +10,7 @@
 <title>HaLab Wiki</title>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/hub.css">
+<link rel="stylesheet" href="assets/css/lab-tools.css">
 </head>
 <body>
 <header class="topbar">
@@ -32,17 +33,35 @@
     <h1>HaLab Wiki</h1>
     <p class="lead">질문을 따라 개념의 구조를 찾는 연구실 공부 가이드</p>
     <div class="search-wrap">
+      <div class="mode-tabs" role="tablist" aria-label="찾는 방식">
+        <button type="button" role="tab" id="modeSearch" aria-selected="true">위키 검색</button>
+        <button type="button" role="tab" id="modeAsk" aria-selected="false">AI 질문</button>
+      </div>
       <form class="search-box" id="searchForm" role="search" autocomplete="off">
         <input id="q" type="search" aria-label="위키 전체 검색" placeholder="전체 검색(예: PRS, ATAC-seq, APOE, fine-mapping, 자가항체)">
         <button class="clear-btn" id="clearBtn" type="button" aria-label="검색어 지우기">✕</button>
         <span class="keycap">/</span>
       </form>
       <p class="search-hint" id="hint">어느 도메인인지 몰라도 용어만 입력하면 GWAS · Omics · Single-cell · Multi-omics · Disease 등 전체 도메인에서 검색</p>
+      <form class="search-box ask-box" id="askForm" autocomplete="off" hidden>
+        <input id="askQ" type="text" maxlength="2000" aria-label="AI에게 질문" placeholder="위키에 묻기(예: coloc에서 PP4는 어떻게 해석하나요?)">
+        <button class="ask-send" id="askSend" type="submit">보내기</button>
+      </form>
+      <div class="ask-hint" id="askHint" hidden>
+        <span class="ask-code"><label for="labCode">연구실 코드</label><input id="labCode" type="password" autocomplete="off" spellcheck="false"><span id="codeState" role="status"></span></span>
+        <span class="ask-status" id="askStatus" role="status"></span>
+        <p class="search-hint">위키 글만 근거로 답하고, 문장마다 근거 문서 번호와 관련 논문(Library)을 붙입니다 · 하루 100회(연구실 전체) · 질문은 저장하지 않습니다</p>
+      </div>
     </div>
   </div>
 </section>
 
 <main class="container hub-main">
+  <section class="ask-panel" id="askPanel" hidden>
+    <div class="ask-panel-hd"><b>AI 질문</b><button class="btn btn-sm" id="askReset" type="button">새 대화</button></div>
+    <div class="ai-lab-log" aria-live="polite"></div>
+    <p class="ask-panel-note">AI는 근거를 잘못 옮길 수 있습니다. 중요한 내용은 번호를 눌러 원문과 대조해 주세요. 한 대화에서 5번까지 이어 물을 수 있습니다.</p>
+  </section>
   <div class="chips" id="chips" hidden></div>
   <section class="results" id="results" aria-live="polite"></section>
   <div class="grid" id="grid">
@@ -88,17 +107,14 @@
       <p>연구실이 모은 논문을 제목 · 저자 약칭 · 저널 · DOI로 찾기. PDF는 연구실 코드로</p>
       <span class="route">논문 찾기 →</span>
     </a>
-    <a class="card" style="--accent:var(--c-site)" href="./ask/index.html">
-      <small>ASK</small>
-      <h2>AI 질문</h2>
-      <p>위키에 있는 글만 근거로 답하는 질문창. 문장마다 근거 문서 번호. 연구실 코드로</p>
-      <span class="route">질문하기 →</span>
-    </a>
   </div>
 </main>
 
 <footer><div class="container"><span>HaLab · Genomic Medicine Lab, Kyungpook National University</span><span>Updated 2026-11-30</span></div></footer>
 <script src="./assets/js/search-index.js" defer></script>
+<script src="./assets/js/lab-access.js" defer></script>
+<script src="./assets/js/ask-search.js" defer></script>
+<script src="./assets/js/ask.js" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var input = document.getElementById("q");
@@ -256,7 +272,11 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (e.key === "Escape") { input.value = ""; filter = "all"; render(); }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+    /* 입력칸(AI 질문·연구실 코드)에서 친 "/"는 글자다. 그 밖에서만 지금 탭의 입력칸으로 옮긴다 */
+    if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      (document.body.classList.contains("ask-mode") ? document.getElementById("askQ") : input).focus();
+    }
   });
 
   /* index.html?q=... 또는 #search/... 로 들어와도 검색 상태 복원 */

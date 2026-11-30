@@ -17,6 +17,11 @@
  *   3) data.js 의 window.IMMUNOLOGY               (전용 문서가 없는 면역학 카드)
  *   4) <article class="article"> 정적 문서        (시각 페이지 — h2 절마다 자른다)
  * 그림 안 글자(SVG)·스크립트·aside의 관련 문서 목록은 넣지 않는다. Key papers는 넣는다.
+ *
+ * 관련 논문: library/catalog.json(node tools/build-library.js)이 있으면 Library에 있는 논문만 골라 붙인다.
+ *   발췌 r   = 발췌 본문에 "저자 연도"로 나온 논문(Library에서 한 편으로만 맞는 것)
+ *   docs[문서] = 그 문서에 DOI로 걸린 논문(Key papers·papers 칸·본문 링크)
+ *   열쇠는 catalog의 DOI(없으면 경로 p). 답 아래 "관련 논문"이 이것으로 PDF·DOI 버튼을 단다(assets/js/ask.js).
  * 의존성 없음(Node 18+).
  */
 "use strict";
@@ -33,6 +38,38 @@ const DOMAINS = [
 ];
 
 const chunks = [];
+const docPapers = {};                    // 문서 열쇠 → Library 논문 열쇠 집합
+
+/* ── Library 목록으로 논문 맞추기 ── */
+const CATALOG = path.join(ROOT, "library/catalog.json");
+const byDoi = new Map(), byAuthorYear = new Map();
+const paperKey = (it) => (it.doi ? it.doi.toLowerCase() : it.p);
+if (fs.existsSync(CATALOG)) {
+  const seen = new Map();
+  JSON.parse(fs.readFileSync(CATALOG, "utf8")).items.forEach((it) => {
+    if (it.doi) byDoi.set(it.doi.toLowerCase(), paperKey(it));
+    const m = String(it.a || "").match(/^([A-Z][A-Za-z'\-]+)(?:\s+(?:&|and)\s+[A-Z][A-Za-z'\-]+|\s+et al\.?)?\s+((?:19|20)\d\d)\b/);
+    if (m) { const k = m[1].toLowerCase() + " " + m[2]; seen.set(k, (seen.get(k) || 0) + 1); byAuthorYear.set(k, paperKey(it)); }
+  });
+  for (const [k, n] of seen) if (n > 1) byAuthorYear.delete(k);   // 같은 저자·연도가 여러 편이면 쓰지 않는다
+}
+const DOI_RE = /10\.\d{4,9}\/[^\s"'<>)\]]+/g;
+function doisIn(src) {
+  const out = new Set();
+  for (const m of String(src || "").matchAll(DOI_RE)) {
+    const k = byDoi.get(m[0].replace(/[.,;:]+$/, "").toLowerCase());
+    if (k) out.add(k);
+  }
+  return [...out];
+}
+function mentionsIn(text) {
+  const out = [];
+  for (const m of String(text).matchAll(/\b([A-Z][a-z][A-Za-z'\-]+)(?: et al\.?| & [A-Z][a-z]+| and [A-Z][a-z]+)? ((?:19|20)\d\d)\b/g)) {
+    const k = byAuthorYear.get(m[1].toLowerCase() + " " + m[2]);
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}
 const log = [];
 
 /* ── 유틸 ── */
@@ -68,6 +105,10 @@ function addChunks(o) {
   const paras = String(o.text || "").split("\n").map((s) => s.trim()).filter(Boolean);
   if (!paras.length) return 0;
   const key = docKey(o.doc);
+  if (o.dois && o.dois.length) {
+    const set = (docPapers[key] = docPapers[key] || new Set());
+    o.dois.forEach((d) => set.add(d));
+  }
   const parts = [];
   let cur = "";
   for (const p of paras) {
@@ -84,10 +125,12 @@ function addChunks(o) {
   }
   if (cur) parts.push(cur);
   const start = chunks.filter((c) => c.f === key).length;
-  parts.forEach((x, n) => chunks.push({
-    i: key + "-" + (start + n), f: key, t: o.title, h: o.heading || "", u: o.url, d: o.domain,
-    k: list(o.keywords).join(" · ").slice(0, 600), x,
-  }));
+  parts.forEach((x, n) => {
+    const c = { i: key + "-" + (start + n), f: key, t: o.title, h: o.heading || "", u: o.url, d: o.domain, k: list(o.keywords).join(" · ").slice(0, 600), x };
+    const r = mentionsIn(x);
+    if (r.length) c.r = r.slice(0, 8);
+    chunks.push(c);
+  });
   return parts.length;
 }
 
@@ -137,6 +180,7 @@ function inlinePage(abs, html) {
   }
   const sections = literal(html, "sections") || {};
   const pageTitle = cleanTitle(tag(html, "title"));
+  const links = Object.assign({}, literal(html, "paperLinks") || {}, literal(html, "sourceLinks") || {});
   let n = 0;
   Object.entries(articles || {}).forEach(([id, a]) => {
     const sec = sections[a.section] || {};
@@ -144,6 +188,7 @@ function inlinePage(abs, html) {
     n += addChunks({
       doc: u, url: u, domain: D, title: inline(a.title), heading: [pageTitle, sec.title].filter(Boolean).join(" › "),
       keywords: list(a.aliases), text: [inline(a.summary), bodyText(a.body), paperText(a.papers)].filter(Boolean).join("\n"),
+      dois: doisIn(JSON.stringify(a) + JSON.stringify((links || {})[id] || "")),
     });
   });
   log.push(`inline   ${r}  발췌 ${n}`);
@@ -164,6 +209,7 @@ function diseasePage(abs, html) {
     n += addChunks({
       doc: u, url: u, domain: D, title: inline(a.title), heading: [pageTitle, sec.title].filter(Boolean).join(" › "),
       keywords: list(a.aliases), text: [inline(a.summary), facts, bodyText(a.body), paperText(a.papers)].filter(Boolean).join("\n"),
+      dois: doisIn(JSON.stringify(a)),
     });
   });
   log.push(`disease  ${r}  발췌 ${n}`);
@@ -205,6 +251,8 @@ function staticDoc(abs, html) {
   if (!m) return false;
   let body = m[1];
   const h1 = tag(body, "h1") || cleanTitle(tag(html, "title"));
+  const pbox = (html.match(/<div class="aside-box paper-box">([\s\S]*?)<\/div>\s*<\/div>/i) || [])[1] || "";
+  const dois = doisIn(body + pbox);
   /* 별칭·약어 접이식은 본문이 아니라 검색 낱말로 */
   const kw = [];
   body = body.replace(/<details\b[^>]*class="[^"]*aliases-fold[^"]*"[^>]*>([\s\S]*?)<\/details>/gi, (_, inner) => { kw.push(inline(inner.replace(/<summary[\s\S]*?<\/summary>/i, ""))); return " "; });
@@ -221,7 +269,7 @@ function staticDoc(abs, html) {
     const heading = hm ? inline(hm[2].replace(/<small[\s\S]*?<\/small>/gi, "")) + (small ? " (" + small + ")" : "") : "";
     const text = blockText(hm ? piece.slice(hm[0].length) : piece);
     if (!text) return;
-    n += addChunks({ doc: r, url: id ? r + "#" + id : r, domain: D, title: h1, heading, keywords: kw, text });
+    n += addChunks({ doc: r, url: id ? r + "#" + id : r, domain: D, title: h1, heading, keywords: kw, text, dois });
   });
   /* aside의 Key papers */
   const pb = html.match(/<div class="aside-box paper-box">([\s\S]*?)<\/div>\s*<\/div>/i);
@@ -263,10 +311,14 @@ const byDoc = {};
 chunks.forEach((c) => ((byDoc[c.f] = byDoc[c.f] || {})[c.i] = { t: c.t, h: c.h, u: c.u, x: c.x }));
 Object.entries(byDoc).forEach(([f, obj]) => fs.writeFileSync(path.join(OUT, "c", f + ".json"), JSON.stringify(obj)));
 const generated = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ generated, chunks: chunks.map(({ f, ...c }) => c) }));
+const docs = {};
+Object.entries(docPapers).forEach(([k, set]) => { if (set.size) docs[k] = [...set].slice(0, 12); });
+fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify({ generated, chunks: chunks.map(({ f, ...c }) => c), docs }));
 
 if (process.argv.includes("-v")) console.log(log.join("\n"));
 const chars = chunks.reduce((s, c) => s + c.x.length, 0);
 const byD = {}; chunks.forEach((c) => (byD[c.d] = (byD[c.d] || 0) + 1));
 console.log(`✓ assets/ai · 발췌 ${chunks.length} · 문서 ${Object.keys(byDoc).length} · 본문 ${(chars / 1000).toFixed(0)}k자 · index.json ${(fs.statSync(path.join(OUT, "index.json")).size / 1024).toFixed(0)} KB · ` +
   Object.entries(byD).map(([k, v]) => k + " " + v).join(" · "));
+if (!byDoi.size) console.log("⚠ library/catalog.json이 없어 관련 논문을 붙이지 못했습니다 — node tools/build-library.js 먼저");
+else console.log(`  관련 논문: 문서 ${Object.keys(docs).length}곳에 DOI로 · 발췌 ${chunks.filter((c) => c.r).length}개에 저자·연도로 (Library ${byDoi.size}편 기준)`);

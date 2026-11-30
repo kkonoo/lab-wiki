@@ -1,4 +1,4 @@
-/* 연구실 코드가 필요한 두 페이지 — AI 질문(ask/) · HaLab Library(library/)
+/* 연구실 코드가 필요한 기능 — 대문 검색창의 AI 질문 탭(index.html) · HaLab Library(library/)
    로드 순서: base → hub → lab-tools. 색은 base.css 토큰만 쓴다(design.md §2).
    실습 창 모양은 AI_Sci_Writing_KNUmed의 AI 실습 창(assets/ai-lab.html)을 따른다. */
 
@@ -89,7 +89,16 @@
 .lib-meta .lib-src { color: var(--theme); font-weight: 600; }
 .lib-meta .lib-folder { color: var(--faint); }
 .lib-actions { display: flex; flex: none; gap: 6px; align-items: center; }
-.lib-more { display: block; margin: 18px auto 0; }
+.lib-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 22px 0 0; }
+.lib-pager[hidden] { display: none; }
+.lib-pager .pg {
+  min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--body); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.lib-pager .pg:hover:not(:disabled) { border-color: var(--theme); color: var(--theme); }
+.lib-pager .pg.on { border-color: var(--theme); background: var(--theme); color: #fff; }
+.lib-pager .pg:disabled { opacity: .4; cursor: default; }
+.lib-pager .pg-gap { padding: 0 2px; color: var(--faint); }
 .lib-empty { padding: 28px; border: 1px dashed var(--line); border-radius: var(--radius-sm); color: var(--muted); text-align: center; }
 .lib-msg { margin: 0 0 12px; }
 
@@ -98,4 +107,57 @@
   .ai-lab { padding: 16px; }
   .lib-item { flex-direction: column; gap: 10px; padding: 14px; }
   .code-row .lab-input { width: 100%; }
+}
+
+/* ── 대문 검색창의 AI 질문 탭 (index.html · assets/js/ask.js) ── */
+.mode-tabs { display: flex; gap: 18px; margin: 0 0 12px; }
+.mode-tabs button {
+  border: 0; border-bottom: 2px solid transparent; background: none; padding: 4px 1px; cursor: pointer;
+  color: rgba(255, 255, 255, .62); font-size: 15px; font-weight: 600;
+}
+.mode-tabs button:hover { color: #fff; }
+.mode-tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--theme-hi); }
+.ask-box input { padding-right: 116px; }
+.ask-send {
+  position: absolute; right: 10px; top: 10px; height: 40px; padding: 0 18px; border: 0; border-radius: 9px;
+  background: var(--theme); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.ask-send:hover { background: var(--theme-glow); }
+.ask-send:disabled { opacity: .5; cursor: default; }
+.ask-hint { margin: 12px 2px 0; }
+.ask-hint .search-hint { margin-top: 8px; }
+.ask-code { display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; color: rgba(255, 255, 255, .78); font-size: 13.5px; font-weight: 600; }
+.ask-code[hidden] { display: none; }
+.ask-code input {
+  width: 11rem; height: 32px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px;
+  background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-weight: 400;
+}
+.ask-code input:focus { outline: none; border-color: var(--theme-hi); }
+.ask-code [role="status"] { color: var(--theme-hi); font-weight: 600; }
+.ask-status { color: #fff; font-size: 13.5px; }
+.ask-status.warn { color: #FFC4A3; }
+body.ask-mode .results, body.ask-mode .chips { display: none !important; }
+
+.ask-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 18px 22px; margin: 0 0 32px; }
+.ask-panel-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ask-panel-hd b { color: var(--text); font-size: 15px; }
+.ask-panel .ai-lab-log { margin: 12px 0 10px; }
+.ask-panel-note { margin: 0; color: var(--faint); font-size: 12.5px; }
+
+/* 답 아래 관련 논문 */
+.ai-lab-papers ul { list-style: none; margin: 0; padding: 0; }
+.ai-lab-papers li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line-2); }
+.ai-lab-papers li:first-of-type { border-top: 0; }
+.pp-text { min-width: 0; line-height: 1.55; }
+.pp-label { margin-right: 6px; color: var(--theme); font-weight: 700; }
+.pp-title { color: var(--body); }
+.pp-acts { display: flex; flex: none; gap: 6px; }
+
+@media (max-width: 600px) {
+  .ask-box input { padding-right: 96px; }
+  .ask-send { top: 8px; height: 38px; padding: 0 14px; }
+  .ask-code { display: flex; margin: 0 0 6px; }
+  .ask-code input { flex: 1; width: auto; min-width: 0; }
+  .ask-panel { padding: 14px; }
+  .ai-lab-papers li { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
