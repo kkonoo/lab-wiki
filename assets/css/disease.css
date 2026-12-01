@@ -35,7 +35,7 @@ table.facts td.val { font-weight: 700; font-variant-numeric: tabular-nums; }
 table.facts td.src { color: var(--muted); font-size: 13px; }
 
 /* ---------- 모순 상자 ---------- */
-.contradiction { margin: 0 0 20px; padding: 16px 20px; border: 1px solid #F1D3BF; border-left: 3px solid #C2531F; border-radius: 0 12px 12px 0; background: #FFF7F1; }
+.contradiction { margin: 0 0 20px; padding: 16px 20px; border: 1px solid #F1D3BF; border-radius: 12px; background: #FFF7F1; }
 .contradiction h4 { margin: 0 0 8px; color: #A84B12; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
 .contradiction dl { margin: 0; font-size: 14.5px; }
 .contradiction dt { float: left; clear: left; width: 82px; color: var(--muted); font-weight: 700; }

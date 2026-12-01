@@ -124,9 +124,11 @@
 }
 .ask-send:hover { background: var(--theme-glow); }
 .ask-send:disabled { opacity: .5; cursor: default; }
-.ask-hint { margin: 12px 2px 0; }
-.ask-hint .search-hint { margin-top: 8px; }
-.ask-code { display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; color: rgba(255, 255, 255, .78); font-size: 13.5px; font-weight: 600; }
+/* 연구실 코드 · 안내 · 상태를 한 줄에(폰에서는 안내가 코드 아래로) */
+.ask-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 2px 0; }
+.ask-hint[hidden] { display: none; }
+.ask-note { color: rgba(255, 255, 255, .6); font-size: 13.5px; }
+.ask-code { display: inline-flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .78); font-size: 13.5px; font-weight: 600; }
 .ask-code[hidden] { display: none; }
 .ask-code input {
   width: 11rem; height: 32px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px;
@@ -135,6 +137,7 @@
 .ask-code input:focus { outline: none; border-color: var(--theme-hi); }
 .ask-code [role="status"] { color: var(--theme-hi); font-weight: 600; }
 .ask-status { color: #fff; font-size: 13.5px; }
+.ask-status:empty { display: none; }
 .ask-status.warn { color: #FFC4A3; }
 body.ask-mode .results, body.ask-mode .chips { display: none !important; }
 
@@ -164,7 +167,7 @@ body.ask-mode .results, body.ask-mode .chips { display: none !important; }
 @media (max-width: 600px) {
   .ask-box input { padding-right: 96px; }
   .ask-send { top: 8px; height: 38px; padding: 0 14px; }
-  .ask-code { display: flex; margin: 0 0 6px; }
+  .ask-code { display: flex; flex: 1 1 100%; }
   .ask-code input { flex: 1; width: auto; min-width: 0; }
   .ask-panel { padding: 14px; }
   .ai-lab-papers li { flex-direction: column; align-items: flex-start; gap: 6px; }

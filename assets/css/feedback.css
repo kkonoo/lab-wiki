@@ -20,7 +20,7 @@
 .fb-panel select,.fb-panel textarea,.fb-panel input{width:100%;margin:0;padding:7px 9px;border:1px solid var(--line,#d8ddd7);border-radius:7px;background:#fff;font:inherit;font-weight:400;color:var(--text,var(--ink,#18211b))}
 .fb-panel textarea{resize:vertical;min-height:84px}
 .fb-panel select:focus,.fb-panel textarea:focus,.fb-panel input:focus{outline:2px solid var(--theme-soft,var(--green-soft,#e3eee8));border-color:var(--theme,var(--green,#1f5d43))}
-.fb-quote{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-left:3px solid var(--theme,var(--green,#1f5d43));background:var(--theme-soft,var(--green-soft,#e3eee8));border-radius:0 7px 7px 0;color:var(--muted,#667168);font-size:.8rem}
+.fb-quote{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;background:var(--theme-soft,var(--green-soft,#e3eee8));border-radius:7px;color:var(--muted,#667168);font-size:.8rem}
 .fb-quote[hidden]{display:none}
 .fb-quote span{flex:1;max-height:5.4em;overflow:auto}
 .fb-quote button{flex:none;border:0;background:none;font:inherit;color:var(--theme,var(--green,#1f5d43));font-size:.75rem;font-weight:700;cursor:pointer;padding:0}

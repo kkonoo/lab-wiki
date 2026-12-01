@@ -126,7 +126,7 @@ h1, h2, h3 { line-height: 1.3; letter-spacing: -.02em; }
 .aliases { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
 .tooltip-hint { margin: -14px 0 22px; color: var(--faint); font-size: 13px; }
 .definition {
-  margin: 0 0 34px; padding: 18px 22px; border-left: 3px solid var(--theme); border-radius: 0 12px 12px 0;
+  margin: 0 0 34px; padding: 18px 22px; border-radius: 12px;
   background: var(--theme-soft); color: var(--text); font-size: 17px; line-height: 1.7;
 }
 .deep-link {

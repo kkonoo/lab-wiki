@@ -35,7 +35,7 @@ body {
 .visual-sources{display:block;margin-top:9px}
 .visual-sources a,.svg-open{color:var(--blue)}
 .svg-open{display:inline-block;margin-top:8px;font-weight:600}
-.visual-callout{padding:14px 18px;border-left:4px solid var(--blue);background:var(--theme-soft);font-size:.9rem}
+.visual-callout{padding:14px 18px;border-radius:8px;background:var(--theme-soft);font-size:.9rem}
 .term-section{margin:26px 0}
 .term-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .term-table-wrap table{width:100%;border-collapse:collapse;font-size:.88rem;background:white;min-width:630px}

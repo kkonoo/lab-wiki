@@ -43,7 +43,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .results.on { display: block; margin-bottom: 44px; }
 .result-meta { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
 .hit {
-  display: block; margin-bottom: 10px; padding: 16px 20px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  display: block; margin-bottom: 10px; padding: 16px 20px; border: 1px solid var(--line);
   border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s;
 }
 .hit:hover, .hit.sel { border-color: var(--accent); box-shadow: var(--shadow); }
@@ -65,10 +65,9 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .grid.off { display: none; }
 .card {
   position: relative; display: flex; flex-direction: column; min-height: 220px; padding: 30px 30px 28px; overflow: hidden;
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none;   /* 띠·음영 없이 흰 바탕 + 1px 선(design.md §1) */
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-.card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, var(--theme)); }
 .card:hover { border-color: color-mix(in srgb, var(--accent, var(--theme)) 35%, var(--line)); box-shadow: var(--shadow); transform: translateY(-2px); }
 .card small { color: var(--accent, var(--theme)); font-size: 13px; font-weight: 800; letter-spacing: .06em; }
 .card h2 { margin: 10px 0 8px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
@@ -127,8 +126,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
 .cards .card { min-height: 200px; }
 .card h3 { margin: 10px 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
-.card.planned { background: var(--surface-2); }
-.card.planned::before { background: var(--line); }
+.card.planned { background: var(--surface); border: 1px dashed var(--line); }
 .card.planned small, .card.planned .route { color: var(--faint); }
 .card.planned:hover { border-color: var(--line); box-shadow: none; transform: none; }
 .wide { grid-column: 1 / -1; }

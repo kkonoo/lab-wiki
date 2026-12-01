@@ -63,8 +63,8 @@
     meta.push(esc([it.j, it.y].filter(Boolean).join(" · ")));
     meta.push('<span class="lib-folder">' + esc([it.c, it.f].filter(Boolean).join(" › ")) + "</span>");
     var acts = "";
-    if (it.doi) acts += '<a class="btn btn-sm" href="https://doi.org/' + esc(it.doi) + '" target="_blank" rel="noopener" title="출판사 페이지">DOI</a>';
     if (A && A.ready) acts += '<button class="btn btn-sm btn-primary" type="button" data-pdf="' + i + '" title="' + esc(it.mb + " MB") + '">PDF</button>';
+    if (it.doi) acts += '<a class="btn btn-sm" href="https://doi.org/' + esc(it.doi) + '" target="_blank" rel="noopener" title="출판사 페이지">DOI</a>';
     return '<div class="lib-item"><div class="lib-body"><p class="lib-title">' + esc(it.t) + '</p><div class="lib-meta">' + meta.join(" · ") + "</div></div>" +
       '<div class="lib-actions">' + acts + "</div></div>";
   }
