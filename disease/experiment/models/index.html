@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../../../assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../../assets/img/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../assets/img/apple-touch-icon.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>질환 모델 마우스 · HaLab Wiki</title>
+<link rel="stylesheet" href="../../../assets/css/base.css">
+<style>
+main.gut{--xp-warn:#C2531F;--xp-warn-soft:#FDF0E8}
+*{box-sizing:border-box}
+/* layout: 고정 상단 바 → 제목·원칙 세 칸 → 필터 줄 → 모델 비교표 → 고른 모델의 상세 카드
+   lab-wiki _schema/design.md: Human diseases 주조색 blue, Pretendard 하나, 색 띠 없음, 카드는 흰 바탕+1px 선 */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.gut{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main.gut{padding-block:0 64px}
+h1{font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.03em;margin:28px 0 8px;text-wrap:balance}
+h2{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.35}
+h3{font-size:17px;font-weight:700;margin:0 0 6px}
+p{margin:0}
+.lead{font-size:17px;color:var(--muted);max-width:820px}
+.sec{margin:40px 0 14px}
+button{font:inherit;color:inherit;cursor:pointer;letter-spacing:inherit}
+button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.principles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:22px 0 8px}
+.principles div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.principles b{display:block;font-size:16px;margin-bottom:4px}
+.principles span{color:var(--muted);font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--theme-soft);color:var(--theme-deep);white-space:nowrap;line-height:1.6}
+.badge.warn{background:var(--xp-warn-soft);color:var(--xp-warn)}
+.badge.kind{background:#eef0f3;color:var(--muted)}
+/* filters */
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flabel{font-size:13px;font-weight:600;color:var(--muted);min-width:76px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:14.5px;line-height:1.4;display:inline-flex;gap:7px;align-items:center;transition:border-color .15s}
+.chip:hover{border-color:var(--theme)}
+.chip[aria-pressed="true"]{background:var(--theme);border-color:var(--theme);color:#fff;font-weight:600}
+.chip .n{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+/* table */
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+table.cat{border-collapse:collapse;width:100%;min-width:900px;font-size:14.5px}
+table.cat th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface);position:sticky;top:0}
+table.cat td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+table.cat tr:last-child td{border-bottom:0}
+table.cat tbody tr{cursor:pointer}
+table.cat tbody tr:hover td{background:var(--theme-soft)}
+table.cat tbody tr[aria-selected="true"] td{background:var(--theme-soft);box-shadow:inset 0 0 0 1px var(--theme-line)}
+.mname{font-weight:700;color:var(--text)}
+.mfull{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.empty{padding:28px 14px;color:var(--muted);font-size:15px}
+/* detail */
+#detail{margin-top:22px}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.dhead h2{margin-right:4px}
+.dgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.dblock dt{font-size:12.5px;font-weight:700;color:var(--theme-deep);margin-bottom:4px}
+.dblock dd{margin:0;font-size:15px;color:var(--body)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.tl li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.tl li:first-child{border-top:0}
+.tl b{font-weight:600;color:var(--theme-deep);font-variant-numeric:tabular-nums}
+.asks{margin:0;padding-left:20px;font-size:15px;color:var(--body)}
+.asks li{margin:3px 0}
+.shade{background:var(--theme-soft);border-radius:12px;padding:14px 18px}
+.shade.warn{background:var(--xp-warn-soft)}
+.shade dt{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.shade dd{margin:0;font-size:15px;color:var(--body)}
+.shade.warn dt{color:var(--xp-warn)}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:3px 12px;color:var(--body);background:var(--surface-2)}
+.dzlinks{display:flex;flex-wrap:wrap;gap:6px}
+.dzlinks a{font-size:13.5px;color:var(--theme-deep);text-decoration:none;border-bottom:1px solid var(--theme-line);padding-bottom:1px}
+.dzlinks a:hover{border-bottom-color:var(--theme)}
+.hint{font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:22px 24px;text-align:center}
+/* export */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{border:1px solid var(--theme);background:var(--theme);color:#fff;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--theme-deep)}
+pre{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-domain="disease"><header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group"><a class="brand brand-home" href="../../../index.html"><img class="mark" src="../../../assets/img/symbol.png" alt="">HaLab Wiki</a><span class="brand brand-domain">/ Human diseases / 실험 검증 / 모델 마우스</span></div>
+    <nav class="domain-nav" aria-label="도메인">
+      <a href="../../../gwas/index.html">GWAS</a>
+      <a href="../../../omics/index.html">Omics</a>
+      <a href="../../../single-cell/index.html">Single-cell</a>
+      <a href="../../../multi-omics/index.html">Multi-omics</a>
+      <a href="../../../disease/index.html" aria-current="page">Diseases</a>
+    </nav>
+    <form class="top-search" role="search" action="../../../index.html">
+      <input id="topSearch" name="q" type="search" aria-label="위키 검색" placeholder="Search term / acronym">
+      <span class="keycap">/</span>
+    </form>
+  </div>
+</header><main class="gut">
+  <h1>질환마다 어떤 모델 마우스를 쓰는가</h1>
+  <p class="lead">모델 1개 = 문서 1개로 모아 두고, 질환 페이지에서는 여기로 링크함. 같은 모델을 여러 질환에서 쓰면 문서는 하나이고 링크만 양쪽에 걸림. 위에서 질환과 종류를 골라 좁히고, 표의 행을 누르면 그 모델의 상세가 아래에 열림.</p>
+  <div class="principles">
+    <div><b>무엇을 묻는지부터</b><span>필요성(없애면 달라지나)과 충분성(넣으면 생기나)에 답하는 모델이 다름.</span></div>
+    <div><b>배경 계통이 표현형</b><span>같은 조작도 계통이 바뀌면 표현형이 바뀜. 배경과 동배 대조를 같이 적음.</span></div>
+    <div><b>타임라인이 설계</b><span>언제 무엇이 나타나는지를 알아야 개입 시점과 종료점이 정해짐.</span></div>
+  </div>
+  <p class="lead" style="margin-top:10px"><a href="../index.html">실험 검증</a>의 [6] 동물 모델 선택 단계에서 쓰는 목록임.</p>
+  <h2 class="sec">고르기</h2>
+  <section class="filters" aria-label="필터">
+    <div class="frow"><span class="flabel">도메인</span><span id="f-dom" class="frow" style="gap:7px"></span></div>
+    <div class="frow"><span class="flabel">질환</span><span id="f-dz" class="frow" style="gap:7px"></span></div>
+    <div class="frow"><span class="flabel">모델 종류</span><span id="f-kind" class="frow" style="gap:7px"></span></div>
+  </section>
+  <h2 class="sec">비교표 <span class="badge" id="count"></span></h2>
+  <section class="tblwrap">
+    <table class="cat"><thead><tr>
+      <th>모델</th><th>종류</th><th>무엇을 바꿨나</th><th>핵심 표현형</th><th>한계</th>
+    </tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <section id="detail"></section>
+  <h2 class="sec">질환 페이지에 넣을 표</h2>
+  <section class="dcard">
+    <div class="bar"><h3 id="exp-h">질환을 하나 고르면 그 질환의 표가 나옴</h3>
+      <button type="button" class="btn" id="copy">복사</button></div>
+    <pre id="exp" tabindex="0"></pre>
+    <p class="foot">질환 페이지 연구 블록의 "어떤 실험 모델을 쓰는가?" 문서에 들어갈 표. 각 행은 이 카탈로그의 모델 문서로 링크함.</p>
+  </section>
+  <p class="foot" style="margin-top:36px">표현형 시점은 논문에서 보고된 대표적인 범위이고, 프로토콜·계통·성별에 따라 달라짐. 상세 카드의 수치는 대표 논문에서 확인한 값만 적고 나머지는 <span class="badge warn">확인 필요</span>로 둠. 입수처는 배포 기관만 적고 stock 번호는 주문 전에 확인함.</p>
+</main><footer><div class="container"><span>Updated 2026-12-17</span><span><a href="../../../disease/index.html">Human diseases</a></span></div></footer>
+<script>document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();document.getElementById("topSearch").focus();}});</script>
+<script>
+window.MODELS = [
+/* ---- 신경 · AD ---- */
+{id:"5xfad", name:"5xFAD", full:"B6.Cg-Tg(APPSwFlLon,PSEN1*M146L*L286V)6799Vas", kind:"유전(TG)",
+ dz:["ad"], change:"APP 3개 · PSEN1 2개 FAD 변이 동시 발현",
+ pheno:"약 2개월 amyloid plaque · 4–6개월 기억 과제 저하",
+ limit:"tangle·대규모 신경세포 소실 없음 · 과발현 인공산물",
+ bg:"B6SJL (B6 congenic 계통도 있음)",
+ how:"Thy1 promoter로 돌연변이 APP·PSEN1을 과발현. 반접합(hemizygous)으로 유지.",
+ time:[["1.5–2개월","피질·해마 subiculum에 plaque 출현"],["4개월","gliosis·시냅스 표지 감소"],["4–6개월","공간기억 과제 저하"],["9개월 이후","plaque 포화"]],
+ like:"amyloid 병리가 빠르고 재현성 높음 · microglia 반응(DAM)이 뚜렷",
+ unlike:"tau tangle 없음 · 사람 산발성 AD의 느린 진행과 다름 · APP 과발현 자체의 효과가 섞임",
+ asks:["amyloid를 줄이면 무엇이 달라지나","plaque 주변 microglia 상태","amyloid 단계의 표적 검증"],
+ refs:[["Oakley et al., J Neurosci","2006"]], src:"JAX (MODEL-AD 배포)"},
+
+{id:"appps1", name:"APP/PS1", full:"B6.Cg-Tg(APPswe,PSEN1dE9)85Dbo", kind:"유전(TG)",
+ dz:["ad"], change:"APPswe + PSEN1ΔE9 과발현",
+ pheno:"4–6개월 plaque · 인지 저하는 비교적 늦고 완만",
+ limit:"tangle 없음 · 계통·세대에 따라 표현형 편차",
+ bg:"B6 (초기 B6C3 혼합)",
+ how:"prion promoter로 두 transgene을 한 자리에 삽입. 반접합 유지.",
+ time:[["4개월","해마·피질 plaque"],["6–9개월","plaque 축적·gliosis"],["9–12개월","인지 과제 저하"]],
+ like:"amyloid 축적이 완만해 시간 경과 연구에 쓰기 좋음",
+ unlike:"tangle·신경세포 소실 없음 · 과발현 인공산물",
+ asks:["amyloid 축적 속도와 개입 시점","혈관·교세포 반응의 시간 순서"],
+ refs:[["Jankowsky et al., Hum Mol Genet","2004"]], src:"JAX"},
+
+{id:"appnlgf", name:"App NL-G-F", full:"App^tm3(NL-G-F)Tcs (knock-in)", kind:"유전(KI)",
+ dz:["ad"], change:"내인성 App에 Swedish·Arctic·Iberian 변이 knock-in",
+ pheno:"2개월 plaque 시작 · 7개월 포화 · 기억 저하 동반",
+ limit:"tangle 없음 · Arctic 변이가 사람 대다수 병리와 다름",
+ bg:"B6",
+ how:"과발현 없이 내인성 프로모터로 사람형 Aβ를 만들게 바꿈. 동형접합으로 씀.",
+ time:[["2개월","plaque 출현"],["4개월","microgliosis"],["7개월","plaque 포화"],["6–12개월","행동 과제 저하"]],
+ like:"APP 과발현 인공산물이 없음 — 현재 amyloid 모델의 기준선",
+ unlike:"tangle·신경세포 소실 없음 · Arctic 변이로 oligomer 성질이 바뀜",
+ asks:["과발현 없이도 재현되는 amyloid 효과인가","APP 과발현 결과의 재검증"],
+ refs:[["Saito et al., Nat Neurosci","2014"]], src:"RIKEN BRC (MTA 필요)"},
+
+{id:"ps19", name:"PS19 (MAPT P301S)", full:"B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle", kind:"유전(TG)",
+ dz:["ad"], change:"사람 tau P301S 과발현",
+ pheno:"6개월 tangle 유사 병리 · 9–12개월 해마 위축·신경세포 소실",
+ limit:"amyloid 없음 · FTD 변이라 AD tau와 다름 · 수컷에서 조기 사망",
+ bg:"B6C3 혼합",
+ how:"prion promoter로 1N4R human tau P301S 발현. 반접합 유지.",
+ time:[["3개월","과인산화 tau"],["6개월","tangle 유사 봉입체·신경염증"],["9–12개월","해마 위축·운동 장애"]],
+ like:"tau 병리와 실제 신경세포 소실을 같이 보는 몇 안 되는 모델",
+ unlike:"P301S는 사람 AD에 없는 FTD 변이 · amyloid가 없어 AD 전체를 재현하지 않음",
+ asks:["tau 전파와 신경세포 소실","tau 표적 개입의 효과"],
+ refs:[["Yoshiyama et al., Neuron","2007"]], src:"JAX"},
+
+{id:"3xtg", name:"3xTg-AD", full:"B6;129-Psen1/APPSwe/tauP301L", kind:"유전(TG+KI)",
+ dz:["ad"], change:"PSEN1 M146V knock-in + APPswe·tau P301L transgene",
+ pheno:"약 6개월 plaque · 약 12개월 tangle (순서대로)",
+ limit:"유전 배경 혼합·계통 변동 큼 · 암컷에서만 뚜렷한 표현형 보고",
+ bg:"B6;129 혼합",
+ how:"PSEN1 knock-in 수정란에 두 transgene을 공동 미세주입. 동형접합 유지.",
+ time:[["3–4개월","세포 내 Aβ"],["6개월","세포 외 plaque"],["12개월","tangle 유사 병리"]],
+ like:"amyloid와 tau를 한 마리에서 순서대로 볼 수 있음",
+ unlike:"tau 변이가 FTD형 · 배경 혼합으로 재현성 문제가 보고됨",
+ asks:["amyloid와 tau의 선후 관계","두 병리를 함께 겨냥하는 개입"],
+ refs:[["Oddo et al., Neuron","2003"]], src:"JAX"},
+
+/* ---- 신경 · PD ---- */
+{id:"mptp", name:"MPTP 투여", full:"1-methyl-4-phenyl-1,2,3,6-tetrahydropyridine", kind:"유도(약물)",
+ dz:["pd"], change:"복합체 I 억제로 도파민 신경세포 선택 사멸",
+ pheno:"며칠 안에 흑질 도파민 신경세포 소실·선조체 도파민 감소",
+ limit:"α-synuclein 봉입체 없음 · 급성이라 진행성 아님 · 계통 감수성 차이(B6 감수성)",
+ bg:"B6 (취급자 보호 장비 필수)",
+ how:"급성·아급성·만성 중 투여 일정을 고름. probenecid 병용으로 만성화.",
+ time:[["1–7일","도파민 신경세포 소실"],["2–3주","부분 회복(일정에 따라)"]],
+ like:"도파민 신경세포 소실과 운동 증상을 빠르게 만듦",
+ unlike:"Lewy body 없음 · 사람 PD의 수십 년 진행과 전혀 다름 · 자연 회복",
+ asks:["도파민 신경세포 사멸 자체의 기전","신경보호 후보의 1차 선별"],
+ refs:[["Jackson-Lewis & Przedborski, Nat Protoc","2007"]], src:"시약"},
+
+{id:"pff", name:"α-synuclein PFF 주입", full:"preformed fibril 선조체 주입", kind:"유도(접종)",
+ dz:["pd"], change:"재조합 α-syn 섬유를 주입해 내인성 단백 응집을 씨뿌림",
+ pheno:"1–3개월 pS129 봉입체 전파 · 6개월 흑질 신경세포 소실",
+ limit:"PFF 품질(초음파 분쇄·크기)에 결과가 크게 좌우됨",
+ bg:"B6 (Snca KO는 음성 대조)",
+ how:"재조합 단량체를 응집시켜 분쇄한 섬유를 정위 주입. monomer·PBS를 대조로 둠.",
+ time:[["1개월","주입측 pS129 봉입체"],["3개월","연결 뇌영역으로 전파"],["6개월","흑질 신경세포 소실·운동 저하"]],
+ like:"Lewy 유사 병리의 전파를 실제로 볼 수 있음",
+ unlike:"응집을 인위로 주입함 · 실험실 간 재현성 편차가 큼",
+ asks:["α-syn 병리의 세포 간 전파","전파를 막는 개입"],
+ refs:[["Luk et al., Science","2012"],["Volpicelli-Daley et al., Nat Protoc","2014"]], src:"재조합 단백 자체 제작"},
+
+{id:"a53t", name:"SNCA A53T Tg", full:"B6;C3-Tg(Prnp-SNCA*A53T)83Vle 등", kind:"유전(TG)",
+ dz:["pd"], change:"사람 α-synuclein A53T 과발현",
+ pheno:"8–12개월 운동 장애·봉입체. 계통에 따라 큰 차이",
+ limit:"흑질 도파민 신경세포 소실이 약하거나 없음 · 척수 병리가 앞섬",
+ bg:"계통마다 다름",
+ how:"prion 또는 Thy1 promoter로 A53T를 과발현. 계통(line)마다 발현 부위가 다름.",
+ time:[["8–12개월","운동 장애·봉입체"],["말기","마비·사망(계통에 따라)"]],
+ like:"가족성 PD 변이를 직접 다룸",
+ unlike:"흑질 소실이 약함 — 운동 증상이 척수 병리에서 올 수 있음",
+ asks:["α-syn 발현량과 독성의 관계"],
+ refs:[["Giasson et al., Neuron","2002"]], src:"JAX"},
+
+/* ---- 신경 · ASD ---- */
+{id:"shank3", name:"Shank3 KO", full:"Shank3 엑손별 결손 계통 여러 종", kind:"유전(KO)",
+ dz:["asd"], change:"시냅스 후 비계 단백 Shank3 결손",
+ pheno:"반복 행동(과도한 털다듬기)·사회성 감소·선조체 시냅스 이상",
+ limit:"어느 엑손을 지웠는지에 따라 표현형이 다름 — 계통끼리 비교 불가",
+ bg:"B6",
+ how:"엑손 4–9, 13–16, 21 등 결손 계통이 각각 있음. 동형·이형접합을 같이 봄.",
+ time:[["3–4주","사회성 과제 차이"],["성체","과다 털다듬기·피부 병변"]],
+ like:"사람 Phelan-McDermid 증후군의 원인 유전자와 같음",
+ unlike:"엑손별 계통 차이 · 사람 ASD는 대부분 다인자",
+ asks:["단일 유전자 ASD의 시냅스 기전","시기별 회복 가능성"],
+ refs:[["Peça et al., Nature","2011"]], src:"JAX (계통별)"},
+
+{id:"btbr", name:"BTBR T+ Itpr3tf/J", full:"BTBR 근교계", kind:"유전(자발·근교계)",
+ dz:["asd"], change:"특정 유전자 조작 아님 — 근교계 자체의 행동 표현형",
+ pheno:"사회성 낮음·반복 행동·초음파 발성 감소·뇌량 결손",
+ limit:"원인 유전자가 특정되지 않음 · B6 대조와 배경 전체가 다름",
+ bg:"BTBR (대조는 보통 B6)",
+ how:"조작 없이 근교계를 그대로 씀. 대조 계통 선택이 결과를 좌우함.",
+ time:[["생후 초기","초음파 발성 감소"],["성체","사회성 과제 저하·반복 행동"]],
+ like:"행동 표현형이 여러 영역에서 동시에 나타남",
+ unlike:"유전적 원인을 모름 — 기전 연구의 출발점으로 쓰기 어려움",
+ asks:["행동 표현형 자체를 바꾸는 개입의 선별"],
+ refs:[["McFarlane et al., Genes Brain Behav","2008"]], src:"JAX"},
+
+/* ---- 신경 · MDD ---- */
+{id:"csds", name:"만성 사회적 패배 (CSDS)", full:"chronic social defeat stress", kind:"유도(스트레스)",
+ dz:["mdd"], change:"공격적 CD-1 수컷에게 10일간 반복 패배",
+ pheno:"사회적 회피·쾌감 상실. 감수성·저항성 개체로 갈림",
+ limit:"수컷에만 표준 적용(암컷은 변형 필요) · 공격자 선별에 결과가 좌우됨",
+ bg:"B6 (공격자는 retired breeder CD-1)",
+ how:"매일 패배 후 같은 우리에 감각 접촉만 유지. 사회적 상호작용 시험으로 감수성 구분.",
+ time:[["10일","패배 반복"],["11일","사회적 상호작용 시험 — 감수성/저항성 구분"],["이후","쾌감 상실·대사 변화"]],
+ like:"감수성과 저항성이 갈리는 것 자체가 사람의 개인차와 닿음",
+ unlike:"우울증이 아니라 스트레스 반응을 봄 · 수컷 편향",
+ asks:["스트레스 감수성을 가르는 회로·분자","항우울 개입의 효과"],
+ refs:[["Golden et al., Nat Protoc","2011"]], src:"프로토콜"},
+
+/* ---- 신장 · AKI ---- */
+{id:"iri", name:"허혈재관류 (IRI)", full:"ischemia-reperfusion injury", kind:"유도(수술)",
+ dz:["aki"], change:"신동맥을 일정 시간 묶었다 풀어 허혈 손상",
+ pheno:"24시간 혈청 크레아티닌 상승·근위세뇨관 손상. 장기적으로 섬유화",
+ limit:"허혈 시간·체온·성별에 결과가 크게 달라짐 — 실험실 간 비교가 어려움",
+ bg:"B6 (수컷이 감수성 높음)",
+ how:"편측 또는 양측 신동맥 clamp. 편측은 반대쪽 신장 적출 여부를 같이 정함.",
+ time:[["24시간","크레아티닌 정점·세뇨관 괴사"],["2–7일","회복 또는 failed repair 분기"],["2–6주","섬유화·FR-PTC 잔존"]],
+ like:"사람의 허혈성 AKI(이식·심장수술)와 손상 양상이 닮음",
+ unlike:"수술 변수에 민감 · 예측 가능한 시점의 허혈이라 임상 AKI 대부분과 다름",
+ asks:["AKI에서 CKD로 넘어가는 분기","회복 실패 세뇨관의 운명"],
+ refs:[["Kirita et al., PNAS","2020"]], src:"프로토콜(수술)"},
+
+{id:"cisplatin", name:"cisplatin 유도", full:"cisplatin 단회 또는 반복 투여", kind:"유도(약물)",
+ dz:["aki"], change:"근위세뇨관 독성으로 손상",
+ pheno:"3일 전후 신기능 저하. 반복 투여 시 섬유화",
+ limit:"신장 밖 독성(골수·소화관)이 같이 옴 · 용량·계통 감수성 차이",
+ bg:"B6",
+ how:"단회 고용량(급성) 또는 저용량 반복(만성화) 중 선택.",
+ time:[["3일","크레아티닌 상승·세뇨관 손상"],["반복 투여","섬유화 진행"]],
+ like:"사람의 약물 유발 AKI와 직접 대응",
+ unlike:"전신 독성이 섞임",
+ asks:["세뇨관 독성 기전","신장 보호 병용 전략"],
+ refs:[],  src:"시약"},
+
+{id:"uuo", name:"요관 결찰 (UUO)", full:"unilateral ureteral obstruction", kind:"유도(수술)",
+ dz:["aki","ckd"], change:"한쪽 요관을 묶어 폐색성 섬유화 유발",
+ pheno:"7–14일에 뚜렷한 간질 섬유화",
+ limit:"신기능 지표를 쓸 수 없음(반대쪽 신장이 보상) · 사람 CKD와 기전이 다름",
+ bg:"B6",
+ how:"편측 요관 결찰. 시간을 두고 희생해 섬유화 정도를 봄.",
+ time:[["3일","염증세포 침윤"],["7일","근섬유아세포 증가"],["14일","간질 섬유화 확립"]],
+ like:"섬유화를 빠르고 재현성 있게 만듦 — 항섬유화 후보 선별에 널리 쓰임",
+ unlike:"폐색이라는 원인이 사람 CKD 대부분과 다름 · GFR 변화를 못 봄",
+ asks:["신장 섬유화 기전","항섬유화 개입의 1차 선별"],
+ refs:[], src:"프로토콜(수술)"},
+
+/* ---- 신장 · DKD ---- */
+{id:"dbdb", name:"db/db", full:"BKS.Cg-Dock7m +/+ Leprdb/J", kind:"유전(자발)",
+ dz:["dkd"], change:"렙틴 수용체(Lepr) 변이 → 비만·2형 당뇨",
+ pheno:"알부민뇨·사구체 비대. 12주 전후 podocyte 감소 보고",
+ limit:"진행성 섬유화와 GFR 감소가 약함 — 사람 DKD 후기를 재현하지 않음",
+ bg:"BKS (B6 배경에서는 신장 표현형이 약함)",
+ how:"동형접합(db/db)과 이형접합 동배 대조. 배경 계통이 표현형을 좌우함.",
+ time:[["4–8주","고혈당·비만"],["8–12주","알부민뇨·사구체 비대"],["12주","podocyte 감소(보고값 약 −27%)"]],
+ like:"2형 당뇨의 대사 맥락 위에서 초기 신병증을 봄",
+ unlike:"결절성 병변·진행성 신기능 저하 없음 · 렙틴 신호 결손 자체의 효과가 섞임",
+ asks:["초기 DKD의 사구체 변화","대사 개입이 신장에 미치는 효과"],
+ refs:[["Susztak et al., Diabetes","2006"]], src:"JAX"},
+
+{id:"akita", name:"Akita (Ins2 C96Y)", full:"C57BL/6-Ins2^Akita/J", kind:"유전(자발)",
+ dz:["dkd"], change:"인슐린 2 유전자 변이 → β세포 소실, 1형 당뇨형",
+ pheno:"4주 전후부터 고혈당. 알부민뇨는 수개월에 걸쳐 완만",
+ limit:"계통별 감수성 차이가 큼 · 수컷에서 주로 씀 · 후기 병변 약함",
+ bg:"B6 (DBA/2 배경에서 신장 표현형이 강함)",
+ how:"이형접합으로 유지. 비만 없이 고혈당만 분리해서 볼 수 있음.",
+ time:[["3–4주","고혈당 시작"],["8–20주","알부민뇨·사구체 비대"]],
+ like:"비만 없이 고혈당의 효과만 떼어 봄",
+ unlike:"사람 2형 당뇨 맥락이 빠짐 · 진행성 신부전까지 가지 않음",
+ asks:["고혈당 자체가 신장에 하는 일","비만과 고혈당의 효과 분리"],
+ refs:[["Yoshioka et al., Diabetes","1997"]], src:"JAX"},
+
+{id:"stz", name:"STZ 유도", full:"streptozotocin", kind:"유도(약물)",
+ dz:["dkd"], change:"β세포 파괴로 1형 당뇨형 고혈당",
+ pheno:"1–2주 고혈당 · 수개월에 걸쳐 알부민뇨",
+ limit:"약물 자체의 신장·간 독성이 섞임 · 저용량 반복과 고용량 단회의 결과가 다름",
+ bg:"B6 (저항성이라 반복 저용량 권장)",
+ how:"고용량 단회 또는 저용량 5일 반복. 혈당 확인 후 당뇨군을 확정.",
+ time:[["1–2주","고혈당 확립"],["8–24주","알부민뇨·사구체 변화"]],
+ like:"어느 유전 배경에도 당뇨를 걸 수 있어 KO와 조합하기 쉬움",
+ unlike:"STZ 독성 혼입 — 신장 소견의 일부가 약물 효과일 수 있음",
+ asks:["유전자 조작 마우스에 당뇨를 얹은 조합 실험"],
+ refs:[["Brosius et al., J Am Soc Nephrol (AMDCC 권고)","2009"]], src:"시약"},
+
+/* ---- 자가면역 · RA ---- */
+{id:"cia", name:"콜라겐 유도 관절염 (CIA)", full:"collagen-induced arthritis", kind:"유도(면역)",
+ dz:["ra"], change:"II형 콜라겐 + 보조제 면역으로 관절 자가면역 유발",
+ pheno:"면역 후 3–4주에 관절 부종·활막염·골미란",
+ limit:"MHC 의존(DBA/1 감수성, B6는 약함) · 수컷 편향 · 발병률 편차",
+ bg:"DBA/1J (B6용 변형 프로토콜 있음)",
+ how:"CFA에 섞은 II형 콜라겐을 꼬리 기저부에 접종, 3주 뒤 추가 접종. 임상 점수로 추적.",
+ time:[["0일·21일","면역·추가 면역"],["24–35일","관절 부종 시작"],["6–10주","골미란·강직"]],
+ like:"RA의 활막염·골미란·자가항체를 함께 재현 — 치료제 검증의 표준",
+ unlike:"인위적 면역으로 시작 · 계통 의존이 커서 유전자 KO 실험에 제약",
+ asks:["관절 염증을 억제하는 개입","자가항체 형성 단계"],
+ refs:[["Courtenay et al., Nature","1980"],["Brand et al., Nat Protoc","2007"]], src:"프로토콜(시약)"},
+
+{id:"kbxn", name:"K/BxN 혈청 전달", full:"K/BxN serum transfer arthritis", kind:"유도(혈청 전달)",
+ dz:["ra"], change:"항-GPI 자가항체가 든 혈청을 주입",
+ pheno:"며칠 안에 관절 부종. 1–2주 내 정점 후 소실",
+ limit:"효과기(염증) 단계만 봄 — T·B세포 단계는 건너뜀",
+ bg:"대부분의 계통에서 성립",
+ how:"K/BxN 마우스 혈청을 복강 주입. 발 두께로 추적.",
+ time:[["1–2일","부종 시작"],["7–10일","정점"],["2–3주","자연 소실"]],
+ like:"항체 이후의 염증 기전을 깨끗하게 분리해 봄 · 계통 제약이 적어 KO와 조합하기 좋음",
+ unlike:"자가면역 유도 단계가 빠짐 · 만성화하지 않음",
+ asks:["항체 이후 골수세포·보체의 역할","급성 관절 염증의 효과기 기전"],
+ refs:[["Kouskoff et al., Cell","1996"],["Korganow et al., Immunity","1999"]], src:"K/BxN 계통에서 혈청 채취"},
+
+{id:"tnftg", name:"TNF 과발현 (hTNFtg)", full:"Tg197 등 human TNF transgenic", kind:"유전(TG)",
+ dz:["ra"], change:"사람 TNF를 조절 없이 과발현",
+ pheno:"4–10주에 자발 관절염·골미란. 면역 유도 없이 발병",
+ limit:"TNF 하나로 몰아간 모델이라 TNF 비의존 경로를 못 봄",
+ bg:"계통에 따라 다름",
+ how:"transgene을 반접합으로 유지. 임상 점수와 조직학으로 추적.",
+ time:[["3–4주","관절 부종 시작"],["8–10주","골·연골 파괴"]],
+ like:"항TNF 치료의 효과를 그대로 보여줌 — 기전이 분명함",
+ unlike:"사람 RA의 다양한 경로를 한 사이토카인으로 치환",
+ asks:["TNF 하류 경로","항TNF 반응·무반응의 기전"],
+ refs:[["Keffer et al., EMBO J","1991"]], src:"EMMA 등 (MTA)"},
+
+/* ---- 자가면역 · SLE ---- */
+{id:"mrllpr", name:"MRL/lpr", full:"MRL/MpJ-Fas^lpr/J", kind:"유전(자발)",
+ dz:["sle"], change:"Fas 변이로 림프구 자멸사 결함 + MRL 배경의 자가면역 소인",
+ pheno:"3–5개월 사구체신염·자가항체·림프절 비대",
+ limit:"림프증식이 사람 SLE에 없음 · Fas 변이는 사람 SLE 원인이 아님",
+ bg:"MRL (대조는 MRL/MpJ)",
+ how:"동형접합으로 유지. 단백뇨·항dsDNA·생존을 추적.",
+ time:[["2개월","자가항체 출현"],["3–5개월","사구체신염·단백뇨"],["5–6개월","사망 증가"]],
+ like:"루푸스 신염이 빠르고 심하게 와서 치료 효과를 보기 쉬움",
+ unlike:"대규모 림프증식(ALPS에 가까움) · 사람 SLE의 유전 구조와 다름",
+ asks:["루푸스 신염 개입의 효과","자가항체 형성과 조직 손상의 연결"],
+ refs:[["Andrews et al., J Exp Med","1978"]], src:"JAX"},
+
+{id:"nzbw", name:"NZB/W F1", full:"(NZB × NZW)F1", kind:"유전(자발)",
+ dz:["sle"], change:"두 계통 교배로 생기는 다유전자 자가면역",
+ pheno:"암컷에서 5–6개월 항dsDNA·사구체신염. 수컷은 늦음",
+ limit:"진행이 느려 실험이 길어짐 · 원인 유전자가 여럿이라 기전 분리가 어려움",
+ bg:"NZB × NZW F1",
+ how:"F1 암컷을 씀. 단백뇨 수치로 발병 시점을 정의.",
+ time:[["4–5개월","항dsDNA 상승"],["5–7개월","단백뇨·사구체신염"],["8–12개월","사망 증가"]],
+ like:"여성 편향과 다유전자 구조가 사람 SLE와 닮음",
+ unlike:"느린 진행 · 특정 유전자 기여를 떼어 보기 어려움",
+ asks:["여성 편향의 기전","느린 진행 단계에서의 개입 시점"],
+ refs:[["Helyer & Howie, Nature","1963"]], src:"JAX"},
+
+{id:"pristane", name:"pristane 유도 루푸스", full:"pristane(TMPD) 복강 투여", kind:"유도(약물)",
+ dz:["sle"], change:"무균 염증으로 I형 인터페론 서명과 자가항체 유발",
+ pheno:"수개월에 걸쳐 항RNP·항dsDNA·사구체신염. 폐출혈도 옴",
+ limit:"발병까지 오래 걸리고 표현형 편차가 큼",
+ bg:"여러 계통에서 성립(B6 포함) — KO와 조합 가능",
+ how:"pristane 단회 복강 주입 후 수개월 추적.",
+ time:[["2주–1개월","I형 IFN 서명"],["3–6개월","자가항체·사구체신염"]],
+ like:"I형 인터페론 축이 뚜렷해 사람 SLE의 IFN 서명과 닿음",
+ unlike:"유도 자극이 인위적 · 개체차가 큼",
+ asks:["I형 인터페론 축의 역할","B6 배경 KO에 루푸스를 얹는 실험"],
+ refs:[["Satoh & Reeves, J Clin Invest","1994"]], src:"시약"}
+,
+/* ---- 암 · 유방암 ---- */
+{id:"pymt", name:"MMTV-PyMT", full:"FVB/N-Tg(MMTV-PyVT)634Mul", kind:"유전(TG)",
+ dz:["brca"], change:"유선 상피에 polyoma middle T 항원 발현",
+ pheno:"8–10주 만져지는 종양 · 폐 전이 높은 빈도",
+ limit:"바이러스 항원이 발암원이라 사람 유방암의 유전 변화와 다름",
+ bg:"FVB/N (B6 배경에서는 진행이 느림)",
+ how:"MMTV LTR로 PyMT를 유선 특이 발현. 반접합 암컷을 씀. 종양 촉지로 발생 시점을 기록.",
+ time:[["4–6주","증식성 병변(hyperplasia)"],["8–10주","만져지는 종양"],["12–14주","폐 전이"]],
+ like:"전암 → 선종 → 암종 → 전이의 단계가 사람 유방암과 비슷하게 이어짐 · 전이 연구에 널리 쓰임",
+ unlike:"바이러스 항원 기반 · 발생이 빠르고 종양이 여러 개 생김 · luminal B 유사로 아형이 한정됨",
+ asks:["유방암 진행 단계별 변화","전이 과정과 종양 미세환경"],
+ refs:[["Guy et al., Mol Cell Biol","1992"],["Lin et al., Am J Pathol","2003"]], src:"JAX"},
+
+{id:"mmtvneu", name:"MMTV-Neu (ErbB2)", full:"MMTV-neu / MMTV-ErbB2 계통 여러 종", kind:"유전(TG)",
+ dz:["brca"], change:"유선에 활성형 또는 야생형 Neu(ErbB2/HER2) 과발현",
+ pheno:"활성형은 3–4개월, 야생형은 6개월 이후 국소 종양. 폐 전이 동반",
+ limit:"계통(활성형 vs 야생형)에 따라 발생 시점이 크게 다름 · HER2 양성 아형에 한정",
+ bg:"FVB/N",
+ how:"MMTV LTR로 Neu를 발현. 활성형(NDL) 계통과 야생형 계통을 구분해서 씀.",
+ time:[["3–4개월","활성형 계통 종양 발생"],["6–10개월","야생형 계통 종양 발생"],["이후","폐 전이"]],
+ like:"HER2 양성 유방암의 표적 치료 반응을 보는 표준 모델",
+ unlike:"과발현 수준이 사람 증폭과 다름 · 다른 아형을 대표하지 않음",
+ asks:["HER2 표적 치료의 효과와 내성","HER2 하류 신호"],
+ refs:[["Muller et al., Cell","1988"],["Guy et al., Proc Natl Acad Sci USA","1992"]], src:"JAX"},
+
+{id:"brca1cko", name:"Brca1/p53 조건부 KO", full:"K14-Cre;Brca1^F/F;Trp53^F/F 등", kind:"유전(조건부 KO)",
+ dz:["brca"], change:"유선 상피에서만 Brca1과 p53을 없앰",
+ pheno:"6–12개월 유선 종양. 기저형(basal-like)·삼중음성 특징",
+ limit:"잠복기가 길고 개체차가 큼 · p53을 같이 없애야 종양이 생김",
+ bg:"혼합 배경이 많음 — 동배 대조 필수",
+ how:"Cre 계통(K14, MMTV, WAP 등)과 floxed 대립유전자를 교배. Cre 단독 대조군을 둠.",
+ time:[["6개월","초기 병변"],["6–12개월","유선 종양 발생"],["이후","PARP 억제제 반응 평가 창"]],
+ like:"사람 BRCA1 변이 유방암처럼 기저형·삼중음성 특징과 PARP 억제제 감수성을 보임",
+ unlike:"배선 변이가 아니라 체세포 결손 · 긴 잠복기와 개체차 · p53 동시 결손이 필요함",
+ asks:["BRCA1 결손 종양의 DNA 수선 의존성","PARP 억제제 반응과 내성"],
+ refs:[["Liu et al., Proc Natl Acad Sci USA","2007"],["Jonkers et al., Nat Genet","2001"]], src:"계통 교배 (JAX·NCI MMHCC)"},
+
+{id:"4t1", name:"4T1 동계 이식", full:"4T1 유방암 세포주 동소 이식", kind:"이식(동계)",
+ dz:["brca"], change:"BALB/c 유래 종양 세포를 같은 계통 유선 지방패드에 이식",
+ pheno:"2–3주 종양 형성 · 폐·간·뼈로 자발 전이",
+ limit:"세포주 하나의 성질에 좌우됨 · 종양 이질성과 진화 과정이 빠짐",
+ bg:"BALB/c (면역 정상 — 면역치료 평가 가능)",
+ how:"유선 지방패드에 동소 이식. 원발 종양 절제 후 전이를 보는 설계도 씀.",
+ time:[["1주","종양 생착"],["2–3주","측정 가능한 종양"],["4–6주","폐 전이 결절"]],
+ like:"면역이 정상인 상태에서 전이와 면역치료 반응을 함께 볼 수 있음 · 삼중음성 유사",
+ unlike:"이미 확립된 세포주라 발암 과정이 없음 · 성장이 매우 빠름",
+ asks:["전이 단계의 개입","면역치료 병용 효과"],
+ refs:[["Aslakson & Miller, Cancer Res","1992"]], src:"ATCC (세포주)"},
+
+{id:"pdx", name:"환자 유래 이종이식 (PDX)", full:"patient-derived xenograft", kind:"이식(PDX)",
+ dz:["brca","cancer"], change:"환자 종양 조각을 면역결핍 마우스에 이식",
+ pheno:"생착률은 아형에 따라 다름. 환자 종양의 조직학·유전체를 비교적 유지",
+ limit:"면역계가 없어 면역치료를 볼 수 없음 · 생착 과정에서 선택이 일어남 · 기질이 마우스로 치환됨",
+ bg:"NSG·NOG 등 면역결핍 계통",
+ how:"수술 검체를 피하 또는 동소에 이식하고 계대. 계대 수와 생착률을 기록.",
+ time:[["1–6개월","P0 생착(아형에 따라 편차)"],["계대 이후","약물 반응 평가"]],
+ like:"환자 종양의 이질성과 약물 반응을 비교적 잘 보존 — 전임상 약효 검증에 씀",
+ unlike:"면역치료 평가 불가(인간화 모델 필요) · 공격적 아형이 잘 생착되는 선택 편향",
+ asks:["환자별 약물 반응 예측","내성 기전"],
+ refs:[["Hidalgo et al., Cancer Discov","2014"],["DeRose et al., Nat Med","2011"]], src:"기관별 PDX 뱅크 (MTA)"},
+
+/* ---- 암 일반 ---- */
+{id:"kpc", name:"KPC (췌장암 자가발생)", full:"LSL-Kras^G12D;LSL-Trp53^R172H;Pdx1-Cre", kind:"유전(조건부 KI)",
+ dz:["cancer"], change:"췌장 전구세포에서 Kras·p53 변이를 켬",
+ pheno:"10주 전후 PanIN · 4–6개월 침윤암과 전이",
+ limit:"번식·유전형 확인 비용이 큼 · 종양 발생 시점의 개체차가 큼",
+ bg:"혼합 배경",
+ how:"세 계통을 교배해 Pdx1-Cre로 두 변이를 췌장에서만 활성화. 영상으로 종양을 추적.",
+ time:[["8–10주","PanIN 병변"],["4–6개월","침윤성 선암·간 전이"]],
+ like:"사람 췌장암의 촘촘한 기질과 치료 저항성을 재현 — 약물 전달 연구의 기준 모델",
+ unlike:"전신 발생 시점이 들쭉날쭉해 코호트 맞추기가 어려움",
+ asks:["종양 기질이 약물 전달을 막는 기전","면역 배제 종양의 치료"],
+ refs:[["Hingorani et al., Cancer Cell","2005"]], src:"NCI MMHCC·JAX (계통 교배)"},
+
+{id:"mc38b16", name:"MC38 · B16 동계 이식", full:"MC38 대장암 · B16 흑색종 피하 이식", kind:"이식(동계)",
+ dz:["cancer"], change:"B6 유래 종양 세포를 같은 계통에 피하 이식",
+ pheno:"1–2주 측정 가능한 종양. MC38은 면역치료 반응, B16은 저반응",
+ limit:"피하 종양이라 원발 장기 미세환경이 빠짐 · 성장이 빠름",
+ bg:"B6 (면역 정상)",
+ how:"피하 또는 동소 이식 후 캘리퍼로 종양 부피를 추적. 종료점을 미리 정함.",
+ time:[["3–7일","생착"],["7–14일","측정 가능한 종양"],["2–3주","종료점"]],
+ like:"면역항암제 반응(MC38)과 저반응(B16)을 나란히 비교할 수 있음",
+ unlike:"돌연변이 부담이 사람과 다름 · 피하 환경 · 발암 과정 없음",
+ asks:["면역항암제 반응·저항의 기전","병용 요법 선별"],
+ refs:[["Mosely et al., Cancer Immunol Res","2017"]], src:"세포주 (기관별)"}
+];
+window.DISEASES = [
+ {id:"ad", name:"알츠하이머병", dom:"neuro", page:"../../neuro/ad/index.html"},
+ {id:"pd", name:"파킨슨병", dom:"neuro", page:"../../neuro/pd/index.html"},
+ {id:"asd", name:"자폐 스펙트럼", dom:"neuro", page:"../../neuro/asd/index.html"},
+ {id:"mdd", name:"주요우울장애", dom:"neuro", page:"../../neuro/mdd/index.html"},
+ {id:"aki", name:"급성 신손상", dom:"nephro", page:"../../nephro/aki/index.html"},
+ {id:"ckd", name:"만성 신장병", dom:"nephro", page:"../../nephro/ckd/index.html"},
+ {id:"dkd", name:"당뇨병성 신장질환", dom:"nephro", page:"../../nephro/dkd/index.html"},
+ {id:"ra", name:"류마티스 관절염", dom:"autoimmune", page:"../../autoimmune/ra/index.html"},
+ {id:"sle", name:"전신 홍반 루푸스", dom:"autoimmune", page:"../../autoimmune/sle/index.html"},
+ {id:"brca", name:"유방암", dom:"cancer", page:"../../cancer/brca/index.html"},
+ {id:"cancer", name:"암 일반", dom:"cancer", page:"../../cancer/general/index.html"}
+];
+window.DOMAINS = [{id:"neuro",name:"신경"},{id:"nephro",name:"신장"},{id:"autoimmune",name:"자가면역"},{id:"cancer",name:"암"}];
+
+(function(){
+const M=window.MODELS, DZ=window.DISEASES, DOM=window.DOMAINS;
+const KINDS=[...new Set(M.map(m=>m.kind))].sort();
+const S={dom:"all",dz:"all",kind:"all",pick:null};
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
+
+function chip(label,active,on,n){
+  const b=el("button","chip");b.type="button";b.setAttribute("aria-pressed",active?"true":"false");
+  b.append(document.createTextNode(label));
+  if(n!=null){const s=el("span","n",String(n));b.append(s);}
+  b.addEventListener("click",on);return b;
+}
+function dzOf(id){return DZ.find(d=>d.id===id)}
+function visibleDz(){return S.dom==="all"?DZ:DZ.filter(d=>d.dom===S.dom)}
+function matchDom(m){return S.dom==="all"||m.dz.some(d=>dzOf(d)&&dzOf(d).dom===S.dom)}
+function list(){
+  return M.filter(m=>matchDom(m))
+          .filter(m=>S.dz==="all"||m.dz.includes(S.dz))
+          .filter(m=>S.kind==="all"||m.kind===S.kind);
+}
+function countFor(f){return M.filter(f).length}
+
+function drawFilters(){
+  const d=$("f-dom");d.textContent="";
+  d.append(chip("전체",S.dom==="all",()=>{S.dom="all";S.dz="all";draw()},M.length));
+  DOM.forEach(o=>d.append(chip(o.name,S.dom===o.id,()=>{S.dom=o.id;S.dz="all";draw()},
+    countFor(m=>m.dz.some(x=>dzOf(x)&&dzOf(x).dom===o.id)))));
+  const z=$("f-dz");z.textContent="";
+  z.append(chip("전체",S.dz==="all",()=>{S.dz="all";draw()}));
+  visibleDz().forEach(o=>z.append(chip(o.name,S.dz===o.id,()=>{S.dz=o.id;draw()},
+    countFor(m=>m.dz.includes(o.id)))));
+  const k=$("f-kind");k.textContent="";
+  k.append(chip("전체",S.kind==="all",()=>{S.kind="all";draw()}));
+  const inScope=m=>matchDom(m)&&(S.dz==="all"||m.dz.includes(S.dz));
+  KINDS.forEach(o=>{const n=countFor(m=>m.kind===o&&inScope(m));
+    if(!n&&S.kind!==o)return;
+    k.append(chip(o,S.kind===o,()=>{S.kind=o;draw()},n));});
+}
+function drawRows(){
+  const tb=$("rows");tb.textContent="";
+  const rows=list();
+  $("count").textContent=rows.length+"개";
+  if(!rows.length){
+    const tr=el("tr"),td=el("td","empty","고른 조건에 맞는 모델이 아직 없음.");
+    td.colSpan=5;tr.append(td);tb.append(tr);return;
+  }
+  rows.forEach(m=>{
+    const tr=el("tr");tr.tabIndex=0;
+    tr.setAttribute("aria-selected",S.pick===m.id?"true":"false");
+    const c1=el("td");const nm=el("span","mname",m.name);const fl=el("span","mfull",m.full);
+    c1.append(nm,fl);
+    const c2=el("td");c2.append(el("span","badge kind",m.kind));
+    tr.append(c1,c2,el("td",null,m.change),el("td",null,m.pheno),el("td",null,m.limit));
+    const open=()=>{S.pick=S.pick===m.id?null:m.id;draw();
+      if(S.pick)document.getElementById("detail").scrollIntoView({block:"nearest",behavior:"smooth"});};
+    tr.addEventListener("click",open);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    tb.append(tr);
+  });
+}
+function block(label,text){
+  const w=el("div","dblock"),dl=el("dl");
+  dl.append(el("dt",null,label),el("dd",null,text));w.append(dl);return w;
+}
+function drawDetail(){
+  const host=$("detail");host.textContent="";
+  const m=M.find(x=>x.id===S.pick);
+  if(!m){const h=el("p","hint","표에서 모델을 누르면 유전 배경, 만드는 법, 표현형 타임라인, 사람과 닮은 점과 다른 점, 대표 논문이 여기 열림.");host.append(h);return;}
+  const c=el("section","dcard");
+  const h=el("div","dhead");
+  h.append(el("h2",null,m.name),el("span","badge kind",m.kind),el("span","foot",m.full));
+  c.append(h);
+  const g=el("div","dgrid");
+  g.append(block("유전 배경",m.bg),block("만드는 법",m.how),block("입수",m.src));
+  c.append(g);
+  const tlw=el("div","dblock");const tdl=el("dl");tdl.append(el("dt",null,"표현형 타임라인"));
+  const ul=el("ul","tl");
+  m.time.forEach(([t,v])=>{const li=el("li");li.append(el("b",null,t),el("span",null,v));ul.append(li);});
+  const dd=el("dd");dd.append(ul);tdl.append(dd);tlw.append(tdl);c.append(tlw);
+  const g2=el("div","dgrid");
+  const s1=el("div","shade"),d1=el("dl");d1.append(el("dt",null,"사람과 닮은 점"),el("dd",null,m.like));s1.append(d1);
+  const s2=el("div","shade warn"),d2=el("dl");d2.append(el("dt",null,"다른 점 · 주의"),el("dd",null,m.unlike));s2.append(d2);
+  g2.append(s1,s2);c.append(g2);
+  const aw=el("div","dblock"),adl=el("dl");adl.append(el("dt",null,"이 모델로 주로 답하는 질문"));
+  const aul=el("ul","asks");m.asks.forEach(a=>aul.append(el("li",null,a)));
+  const add=el("dd");add.append(aul);adl.append(add);aw.append(adl);c.append(aw);
+  const g3=el("div","dgrid");
+  const rw=el("div","dblock"),rdl=el("dl");rdl.append(el("dt",null,"대표 논문"));
+  const rd=el("dd"),rf=el("div","refs");
+  if(m.refs.length)m.refs.forEach(([t,y])=>rf.append(el("span","pill",t+" "+y)));
+  else rf.append(el("span","badge warn","확인 필요"));
+  rd.append(rf);rdl.append(rd);rw.append(rdl);
+  const lw=el("div","dblock"),ldl=el("dl");ldl.append(el("dt",null,"쓰이는 질환"));
+  const ld=el("dd"),lk=el("div","dzlinks");
+  m.dz.forEach(id=>{const d=dzOf(id);if(!d)return;const a=el("a",null,d.name);a.href=d.page;lk.append(a);});
+  ld.append(lk);ldl.append(ld);lw.append(ldl);
+  g3.append(rw,lw);c.append(g3);
+  host.append(c);
+}
+function drawExport(){
+  const pre=$("exp"),hd=$("exp-h");
+  if(S.dz==="all"){hd.textContent="질환을 하나 고르면 그 질환의 표가 나옴";pre.textContent="";return;}
+  const d=dzOf(S.dz);hd.textContent=d.name+" — 어떤 실험 모델을 쓰는가?";
+  const rows=M.filter(m=>m.dz.includes(S.dz));
+  const line=a=>"| "+a.join(" | ")+" |";
+  const out=[line(["모델","종류","무엇을 바꿨나","핵심 표현형","한계"]),
+             line(["---","---","---","---","---"])]
+    .concat(rows.map(m=>line(["["+m.name+"](../../experiment/models/index.html#"+m.id+")",m.kind,m.change,m.pheno,m.limit])));
+  pre.textContent=out.join("\n");
+}
+function draw(){
+  if(S.pick&&!list().some(m=>m.id===S.pick))S.pick=null;
+  if(S.kind!=="all"&&!list().length&&!M.some(m=>m.kind===S.kind&&matchDom(m)&&(S.dz==="all"||m.dz.includes(S.dz))))S.kind="all";
+  drawFilters();drawRows();drawDetail();drawExport();}
+$("copy").addEventListener("click",async()=>{
+  const t=$("exp").textContent;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="복사됨";
+    setTimeout(()=>{$("copy").textContent="복사";},1400);}catch(e){
+    const r=document.createRange();r.selectNodeContents($("exp"));
+    const s=getSelection();s.removeAllRanges();s.addRange(r);}
+});
+draw();
+})();
+</script>
+</body></html>
