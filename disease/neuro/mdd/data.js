@@ -3,7 +3,7 @@ window.DISEASE = (function () {
     id:"mdd",
     title: "Major Depressive Disorder (MDD)",
     domain: "Neuro",
-    updated: "2026-11-09",
+    updated: "2026-12-17",
     description: "우울삽화의 임상 정의부터 다유전자 위험·전신 조절축·시냅스 가소성·최신 치료까지"
   };
 
@@ -357,15 +357,16 @@ window.DISEASE = (function () {
       facts: [
         ["DSM 증상", "9개 중 5개 이상 · 조합 다수", "APA DSM-5-TR", "2022", false],
         ["Howard phenotype", "807,553명 discovery + 약 130만 명 replication", "Howard et al., Nat Neurosci 22:343–352", "2019", false],
-        ["염증 subset", "CRP 상승군에서 치료효과 차이 신호 · 연구 간 일관성 제한", "Marx et al., Nat Rev Dis Primers 9:44", "2023", false]
+        ["염증 subset", "CRP 상승군에서 치료효과 차이 신호 · 연구 간 일관성 제한", "Marx et al., Nat Rev Dis Primers 9:44", "2023", false],
+        ["발병연령 이질성", "청소년기 발병 GWAS 매핑 유전자 52개 중 38개가 lifetime MD와 효과 차이(Phet<0.05)", "Grimes et al., Nat Genet", "2026", false]
       ],
       body: [
         ["임상 이질성", ["우울·무쾌감·수면·식욕·정신운동 조합의 다양성", "단일삽화·반복성·만성 경과의 혼재", "불안·정신병·melancholic·atypical specifier의 중첩"]],
-        ["생물학 이질성", ["polygenic background와 환경 노출의 조합", "HPA·면역·glutamate·monoamine 축의 상대 기여 차이", "성별·연령·ancestry·약물 노출의 효과 수정"]],
+        ["생물학 이질성", ["polygenic background와 환경 노출의 조합", "HPA·면역·glutamate·monoamine 축의 상대 기여 차이", "성별·연령·ancestry·약물 노출의 효과 수정", "청소년기 발병군의 더 높은 SNP 유전력과 효과가 다른 유전자 · 발병연령을 하위유형 축으로 보는 근거"]],
         ["연구 설계 영향", ["임상진단·self-report·전자건강기록 phenotype의 정밀도 차이", "bulk tissue의 세포조성 혼합", "평균 효과 기반 biomarker의 개인 예측 한계"]]
       ],
       related: ["ckd-subtypes", "ckd-gwas", "ckd-multiomics"],
-      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"]]
+      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"], ["Grimes et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02849-8"]]
     },
     {
       id: "ckd-comorbidity", section: "course",
@@ -375,15 +376,16 @@ window.DISEASE = (function () {
       facts: [
         ["GBD 직접 사망", "depressive disorders에 직접 귀속한 deaths·YLL 없음", "IHME GBD 2021", "2021", false],
         ["유전 상관", "schizophrenia rg=0.32 · bipolar disorder rg=0.33", "Howard et al., Nat Neurosci 22:343–352", "2019", false],
-        ["DALYs", "56.33 million · depressive disorders", "IHME GBD 2021", "2021", false]
+        ["DALYs", "56.33 million · depressive disorders", "IHME GBD 2021", "2021", false],
+        ["자살 관련 표현형 유전 상관", "MDD와 rg 0.54–0.90 · SI·SB에서 SD보다 큼", "Colbert et al., Nat Genet", "2026", false]
       ],
       body: [
         ["정신질환 동반", ["불안장애·PTSD·물질사용과 높은 임상 중첩", "schizophrenia·bipolar disorder와 공통 유전 신호", "양극성 우울을 감별하지 못하면 치료경로가 달라짐"]],
         ["신체질환 동반", ["심혈관·대사·통증·염증성 질환과 양방향 연관", "수면·활동·약물·stress physiology의 매개", "신체질환 치료순응과 기능 회복의 상호영향"]],
-        ["사망·안전", ["GBD depressive disorders에는 직접 deaths·YLL이 귀속되지 않음", "자살사고·행동 위험은 모든 평가 단계에서 직접 확인", "MDD 자체 사망률과 특정 사망원인의 인과 귀속 구분"]]
+        ["사망·안전", ["GBD depressive disorders에는 직접 deaths·YLL이 귀속되지 않음", "자살사고·행동 위험은 모든 평가 단계에서 직접 확인", "자살 관련 표현형 PRS는 SB AUC 0.57 수준 · 개인 위험 예측 도구로는 부적합", "MDD 자체 사망률과 특정 사망원인의 인과 귀속 구분"]]
       ],
       related: ["ckd-burden", "ckd-differential", "ckd-treatment-resistance-safety"],
-      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"]],
+      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"], ["Colbert et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02789-3"]],
       links: [["IHME GBD 2021 depressive disorders factsheet", "https://www.healthdata.org/sites/default/files/disease_and_injury/gbd_2021/topic_pdf/cause/567.pdf"]]
     },    {
       id: "ckd-symptoms", section: "dx",
@@ -552,15 +554,16 @@ window.DISEASE = (function () {
         ["Howard SNP 유전력", "8.9%", "Howard et al., Nat Neurosci 22:343–352", "2019", false],
         ["2025 표본", "688,808 cases · 4,364,225 controls", "Adams et al., Cell 188:640–652.e9", "2025", false],
         ["2025 신호", "697 associations · 635 loci · 293 novel", "Adams et al., Cell 188:640–652.e9", "2025", false],
-        ["European PRS", "liability variance 최대 5.8%", "Adams et al., Cell 188:640–652.e9", "2025", false]
+        ["European PRS", "liability variance 최대 5.8%", "Adams et al., Cell 188:640–652.e9", "2025", false],
+        ["청소년기 발병 SNP 유전력", "liability 11.4% · 같은 연구의 lifetime MD 8.4%", "Grimes et al., Nat Genet", "2026", false]
       ],
       body: [
         ["다유전자 구조", ["개별 common variant의 작은 효과 · Marx review에서 대부분 OR 1.05 미만", "수백 loci가 누적되어 단일 원인유전자 모형과 맞지 않음", "가족·쌍생아 유전력과 SNP 유전력 사이의 간극"]],
-        ["공유 유전", ["Howard 2019에서 schizophrenia rg 0.32·bipolar disorder rg 0.33", "neuroticism·insomnia 등과의 공유 신호", "유전 상관은 동일 질환이나 직접 인과의 증거와 구분"]],
-        ["규모 확대", ["2025 trans-ancestry GWAS의 68만8,808 cases·436만4,225 controls", "635 loci 중 293 novel", "규모 증가와 phenotype·ancestry 구성 변화의 동시 고려"]]
+        ["공유 유전", ["Howard 2019에서 schizophrenia rg 0.32·bipolar disorder rg 0.33", "neuroticism·insomnia 등과의 공유 신호", "자살 관련 표현형과 MDD의 rg 0.54–0.90 · 1에 못 미쳐 별도 유전 성분의 여지", "유전 상관은 동일 질환이나 직접 인과의 증거와 구분"]],
+        ["규모 확대", ["2025 trans-ancestry GWAS의 68만8,808 cases·436만4,225 controls", "635 loci 중 293 novel", "청소년기 발병 GWAS의 SNP 유전력이 lifetime MD보다 높음 · 발병연령별 분석의 필요", "규모 증가와 phenotype·ancestry 구성 변화의 동시 고려"]]
       ],
       related: ["ckd-gene-environment", "ckd-variant-celltype", "ckd-ancestry-sex"],
-      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Adams et al. 2025, Cell 188:640–652.e9", "https://doi.org/10.1016/j.cell.2024.12.002"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"]]
+      papers: [["Howard et al. 2019, Nat Neurosci 22:343–352", "https://doi.org/10.1038/s41593-018-0326-7"], ["Adams et al. 2025, Cell 188:640–652.e9", "https://doi.org/10.1016/j.cell.2024.12.002"], ["Marx et al. 2023, Nat Rev Dis Primers 9:44", "https://doi.org/10.1038/s41572-023-00454-1"], ["Grimes et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02849-8"], ["Colbert et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02789-3"]]
     },
     {
       id: "ckd-variant-celltype", section: "omics",
@@ -664,20 +667,23 @@ window.DISEASE = (function () {
       id: "ckd-new-data", section: "now",
       title: "새 코호트·오믹스 데이터는 무엇이 생겼는가?",
       aliases: ["cohort", "trans ancestry GWAS", "PsychENCODE", "multi-omics", "biobank", "새 데이터"],
-      summary: "2025 trans-ancestry GWAS 505만여 명, 2024 뇌 3영역·single-nucleus·UK Biobank 5만 명 초과 통합. 규모와 조직·세포 해상도가 함께 늘었음",
+      summary: "2025 trans-ancestry GWAS 505만여 명, 2024 뇌 3영역·single-nucleus·UK Biobank 5만 명 초과 통합. 2026년에는 청소년기 발병 GWAS와 자살 관련 표현형 GWAS가 더해짐",
       facts: [
         ["2025 GWAS 총표본", "688,808 cases · 4,364,225 controls", "Adams et al., Cell 188:640–652.e9", "2025", false],
         ["2025 loci", "697 associations · 635 loci · 293 novel", "Adams et al., Cell 188:640–652.e9", "2025", false],
         ["2024 multi-omics 영역", "central amygdala·dentate gyrus·mPFC", "Daskalakis et al., Science 384:eadh3707", "2024", false],
-        ["2024 brain–blood 분석", "UK Biobank 50,000명 초과", "Daskalakis et al., Science 384:eadh3707", "2024", false]
+        ["2024 brain–blood 분석", "UK Biobank 50,000명 초과", "Daskalakis et al., Science 384:eadh3707", "2024", false],
+        ["2026 청소년기 발병 GWAS", "106,684 cases · 451,042 controls · 26 cohorts", "Grimes et al., Nat Genet", "2026", false],
+        ["2026 자살 관련 GWAS", "SI·SA·SD·SB 분리 · 54 cohorts · 77 loci(신규 59)", "Colbert et al., Nat Genet", "2026", false]
       ],
       body: [
         ["유전 데이터", ["trans-ancestry GWAS의 총 68만8,808 cases·436만4,225 controls", "697 associations·635 loci·293 novel", "diverse-ancestry subset이 들어가면서 이전의 유럽계 편중이 일부 완화됨"]],
         ["뇌·세포 데이터", ["central amygdala·dentate gyrus·mPFC multi-omics", "dorsolateral PFC single-nucleus RNA-seq", "UK Biobank 5만 명 초과 brain–blood intersection"]],
+        ["2026 추가 GWAS", ["청소년기(10–19세) 발병 우울증만 모은 첫 GWAS 메타분석 · EUR 27 loci", "자살 사고·시도·사망·행동을 따로 본 multi-ancestry GWAS · SI case 259,747명", "두 자료 모두 독립 재현 전 단계 · non-European 비중 낮음"]],
         ["사용 전 점검", ["case definition·ancestry·조직 품질·치료 노출", "사후뇌 cross-sectional state와 발병 위험의 분리", "요약통계 공개범위·동의·data access 조건"]]
       ],
       related: ["ckd-gwas", "ckd-multiomics", "ckd-new-method"],
-      papers: [["Adams et al. 2025, Cell 188:640–652.e9", "https://doi.org/10.1016/j.cell.2024.12.002"], ["Daskalakis et al. 2024, Science 384:eadh3707", "https://doi.org/10.1126/science.adh3707"]]
+      papers: [["Adams et al. 2025, Cell 188:640–652.e9", "https://doi.org/10.1016/j.cell.2024.12.002"], ["Daskalakis et al. 2024, Science 384:eadh3707", "https://doi.org/10.1126/science.adh3707"], ["Grimes et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02849-8"], ["Colbert et al. 2026, Nat Genet", "https://doi.org/10.1038/s41588-026-02789-3"]]
     },
     {
       id: "ckd-new-method", section: "now",
